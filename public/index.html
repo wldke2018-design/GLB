@@ -1094,7 +1094,7 @@
               </div>
             </div>
 
-            <button onclick="copyText('${shareBundle}', 'Full payment instructions copied!')" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-xs transition">
+            <button onclick="copyShareBundle()" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-xs transition">
               📋 Copy Full Payment Instructions for Client / Employer
             </button>
           </div>
@@ -1132,6 +1132,13 @@
           </div>
         </div>
       `;
+    }
+
+    function copyShareBundle() {
+      const user = appState.user;
+      if (!user) return;
+      const text = `GLOBAL LINKBANK Payment Details\nRecipient Name: ${user.name}\nAccount Email: ${user.email}\nUnique Account Code: ${user.accountCode}\nPayment Portal: Pay via Global LinkBank ("Pay a User")`;
+      copyText(text, 'Full payment instructions copied!');
     }
 
     function handleInternalP2P(e) {
