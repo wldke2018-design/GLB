@@ -582,7 +582,11 @@
       const countryOptions = COUNTRIES_195.map(c => `<option value="${c.code}">${c.name} (${c.currency})</option>`).join('');
 
       return `
-        <div class="min-h-screen flex flex-col justify-between p-4 sm:p-6 lg:p-10">
+        <div class="min-h-screen flex flex-col justify-between p-4 sm:p-6 lg:p-10 relative overflow-hidden">
+          <div class="fixed inset-0 -z-10">
+            <img src="/auth-bg.jpg" alt="" class="w-full h-full object-cover opacity-35" />
+            <div class="absolute inset-0 bg-gradient-to-br from-[#060913]/95 via-[#060913]/80 to-[#060913]/95"></div>
+          </div>
           <div class="max-w-6xl w-full mx-auto glass-panel rounded-2xl p-3.5 sm:px-6 flex items-center justify-between gap-3 border-emerald-500/20">
             <div class="flex items-center gap-3">
               ${renderBrandLogo('w-10 h-10 sm:w-11 sm:h-11')}
@@ -596,15 +600,15 @@
 
           <div class="max-w-6xl w-full mx-auto my-6 lg:my-8 grid lg:grid-cols-12 gap-8 items-center">
             <div class="lg:col-span-6 space-y-6 order-2 lg:order-1">
-              <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 text-xs font-medium">
+              <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-medium">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                Borderless USD Accounts for Freelancers, Remote Teams & Global Trade
+                GLOBAL LINKBANK → GLOBAL LINKBANK Transfers are 100% FREE
               </div>
               <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white leading-[1.12] tracking-tight">
-                Receive Global Payments. <span class="shimmer-text">Withdraw Anywhere.</span>
+                Get Paid Worldwide. <span class="shimmer-text">Send Free.</span>
               </h1>
-              <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-xl">
-                Share your <strong class="text-white">Email & Unique Account Code</strong> with international employers or peers, fund via <strong class="text-emerald-400">BTC, USDT, or WLD</strong>, unlock your <strong class="text-cyan-400">Global LINKBANK Virtual Visa Card</strong>, and cash out across all <strong class="text-white">195 countries</strong>—from Crypto, SWIFT, and SEPA to NUBAN, MTN MoMo, M-Pesa, etc.
+              <p class="text-slate-200 text-sm sm:text-base leading-relaxed max-w-xl">
+                Join thousands happily receiving global remote-work and client payments with <strong class="text-white">GLOBAL LINKBANK</strong>. Sending money from one <strong class="text-emerald-400">Global LinkBank</strong> account to another is <strong class="text-white">always zero-fee</strong>—plus fund via <strong class="text-emerald-400">BTC, USDT, or WLD</strong>, unlock your <strong class="text-cyan-400">Virtual Visa Card</strong>, and cash out across <strong class="text-white">195 countries</strong> from Crypto, SWIFT, and SEPA to NUBAN, MTN MoMo, M-Pesa, etc.
               </p>
 
               <div class="visa-card-bg rounded-2xl p-5 max-w-md animate-float">
