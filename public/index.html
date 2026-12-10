@@ -583,8 +583,14 @@
 
       return `
         <div class="min-h-screen flex flex-col justify-between p-4 sm:p-6 lg:p-10">
-          <div class="max-w-6xl w-full mx-auto glass-panel rounded-2xl p-3 sm:px-6 flex items-center justify-between gap-3 border-emerald-500/20">
-            <img src="/logo-full.jpg" alt="GLOBAL LINKBANK — Borderless Payments" class="h-14 sm:h-16 w-auto max-w-full rounded-xl object-contain" />
+          <div class="max-w-6xl w-full mx-auto glass-panel rounded-2xl p-3.5 sm:px-6 flex items-center justify-between gap-3 border-emerald-500/20">
+            <div class="flex items-center gap-3">
+              ${renderBrandLogo('w-10 h-10 sm:w-11 sm:h-11')}
+              <div>
+                <div class="font-display font-extrabold tracking-tight text-base sm:text-lg text-white leading-tight">GLOBAL <span class="shimmer-text">LINKBANK</span></div>
+                <div class="text-[9px] sm:text-[10px] font-mono tracking-wider uppercase text-cyan-300/80">Borderless Payments · Global Access</div>
+              </div>
+            </div>
             <span class="text-[10px] font-mono uppercase px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hidden sm:inline-block shrink-0">195 Countries</span>
           </div>
 
@@ -625,15 +631,15 @@
 
             <div class="lg:col-span-6 order-1 lg:order-2">
               <div class="glass-panel rounded-3xl p-5 sm:p-8 border border-slate-700/70">
-                <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-slate-950/90 border border-slate-800 mb-6">
-                  <button onclick="setAuthMode('login')" class="py-2.5 px-1 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition ${mode === 'login' ? 'bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 shadow-lg' : 'text-slate-400 hover:text-white'}">
+                <div class="flex gap-1 p-1.5 rounded-2xl bg-slate-950/90 border border-slate-800 mb-6">
+                  <button onclick="setAuthMode('login')" class="flex-1 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition ${mode === 'login' ? 'bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 shadow-lg' : 'text-slate-400 hover:text-white'}">
                     Sign In
                   </button>
-                  <button onclick="setAuthMode('register')" class="py-2.5 px-1 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition ${mode === 'register' ? 'bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 shadow-lg' : 'text-slate-400 hover:text-white'}">
-                    Create Account
+                  <button onclick="setAuthMode('register')" class="flex-1 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition ${mode === 'register' ? 'bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 shadow-lg' : 'text-slate-400 hover:text-white'}">
+                    Sign Up
                   </button>
-                  <button onclick="setAuthMode('pay')" class="py-2.5 px-1 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition ${mode === 'pay' ? 'bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 shadow-lg' : 'text-amber-300/90 hover:text-amber-200'}">
-                    Pay a User ↗
+                  <button onclick="setAuthMode('pay')" class="flex-1 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition ${mode === 'pay' ? 'bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 shadow-lg' : 'text-amber-300/90 hover:text-amber-200'}">
+                    Pay User ↗
                   </button>
                 </div>
 
