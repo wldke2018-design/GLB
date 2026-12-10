@@ -10,12 +10,20 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'fallback_dev_secret_change_me';
 
-// Initialize DB and seed Admin if needed
-seedAdminFromEnv();
-
 app.use(helmet({ contentSecurityPolicy: false }));
-app.use(express.json({ limit: '15mb' })); // Support base64 KYC & proof image uploads
+app.use(express.json({ limit: '15mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Ensure Admin is seeded on cold start
+app.use(async (req, res, next) => {
+  try {
+    await seedAdminFromEnv();
+    next();
+  } catch (err) {
+    console.error('[DB Init Error]', err);
+    res.status(500).json({ error: 'Database initialization failed.' });
+  }
+});
 
 /* =========================================================================
    HELPERS & MIDDLEWARE
@@ -59,14 +67,14 @@ function signToken(user) {
   return jwt.sign({ id: user.id, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
 }
 
-function requireAuth(req, res, next) {
+async function requireAuth(req, res, next) {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
   if (!token) return res.status(401).json({ error: 'Authentication required.' });
 
   try {
     const payload = jwt.verify(token, JWT_SECRET);
-    const db = readDb();
+    const db = await readDb();
     const user = db.users.find(u => u.id === payload.id);
     if (!user) return res.status(401).json({ error: 'Session invalid.' });
     req.user = user;
@@ -91,7 +99,7 @@ function verifyPin(user, pin) {
 /* =========================================================================
    AUTH ROUTES
    ========================================================================= */
-app.post('/api/auth/register', (req, res) => {
+app.post('/api/auth/register', async (req, res) => {
   const { name, email, password, pin, countryCode } = req.body || {};
   if (!name || !email || !password || !pin || !countryCode) {
     return res.status(400).json({ error: 'All fields are required.' });
@@ -103,7 +111,7 @@ app.post('/api/auth/register', (req, res) => {
     return res.status(400).json({ error: 'Transaction PIN must be exactly 4 digits.' });
   }
 
-  const db = readDb();
+  const db = await readDb();
   const normalizedEmail = String(email).trim().toLowerCase();
   if (db.users.some(u => u.email.toLowerCase() === normalizedEmail)) {
     return res.status(409).json({ error: 'An account with this email already exists.' });
@@ -136,18 +144,18 @@ app.post('/api/auth/register', (req, res) => {
   };
 
   db.users.push(newUser);
-  writeDb(db);
+  await writeDb(db);
 
   const token = signToken(newUser);
   res.status(201).json({ token, user: sanitizeUser(newUser) });
 });
 
-app.post('/api/auth/login', (req, res) => {
+app.post('/api/auth/login', async (req, res) => {
   const { email, password } = req.body || {};
   if (!email || !password) {
     return res.status(400).json({ error: 'Email and password are required.' });
   }
-  const db = readDb();
+  const db = await readDb();
   const normalizedEmail = String(email).trim().toLowerCase();
   const user = db.users.find(u => u.email.toLowerCase() === normalizedEmail);
   if (!user || !bcrypt.compareSync(String(password), user.passwordHash)) {
@@ -182,14 +190,14 @@ app.get('/api/auth/me', requireAuth, (req, res) => {
 /* =========================================================================
    PUBLIC EXTERNAL PAYMENT PORTAL
    ========================================================================= */
-app.post('/api/public/pay', (req, res) => {
+app.post('/api/public/pay', async (req, res) => {
   const { email, code, senderName, amount, method, note } = req.body || {};
   const amt = Number(amount);
   if (!email || !code || !senderName || !Number.isFinite(amt) || amt < 1) {
     return res.status(400).json({ error: 'Valid recipient details, sender name, and amount (>= $1) are required.' });
   }
 
-  const db = readDb();
+  const db = await readDb();
   const normalizedEmail = String(email).trim().toLowerCase();
   const normalizedCode = String(code).trim().toUpperCase();
   const recipient = db.users.find(
@@ -215,7 +223,7 @@ app.post('/api/public/pay', (req, res) => {
       status: 'COMPLETED',
       createdAt: new Date().toISOString()
     });
-    writeDb(db);
+    await writeDb(db);
     return res.json({ message: `Sent $${amt.toFixed(2)} to ${recipient.name} (${recipient.accountCode}).` });
   }
 
@@ -232,14 +240,14 @@ app.post('/api/public/pay', (req, res) => {
     note: '',
     createdAt: new Date().toISOString()
   });
-  writeDb(db);
+  await writeDb(db);
   return res.json({ message: `Payment submitted to Admin verification queue for ${recipient.name}.` });
 });
 
 /* =========================================================================
    USER ROUTES
    ========================================================================= */
-app.post('/api/transfers/p2p', requireAuth, (req, res) => {
+app.post('/api/transfers/p2p', requireAuth, async (req, res) => {
   const { db, user } = req;
   const { email, code, amount, note, pin } = req.body || {};
   if (!verifyPin(user, pin)) {
@@ -293,11 +301,11 @@ app.post('/api/transfers/p2p', requireAuth, (req, res) => {
     }
   );
 
-  writeDb(db);
+  await writeDb(db);
   res.json({ message: `Transferred $${amt.toFixed(2)} to ${recipient.name}.` });
 });
 
-app.post('/api/deposits', requireAuth, (req, res) => {
+app.post('/api/deposits', requireAuth, async (req, res) => {
   const { db, user } = req;
   const { asset, amount, purpose, txid, proofImg } = req.body || {};
   const amt = Number(amount);
@@ -320,11 +328,11 @@ app.post('/api/deposits', requireAuth, (req, res) => {
     createdAt: new Date().toISOString()
   });
 
-  writeDb(db);
+  await writeDb(db);
   res.status(201).json({ message: 'Deposit submitted! Awaiting Admin verification.' });
 });
 
-app.post('/api/card/activate', requireAuth, (req, res) => {
+app.post('/api/card/activate', requireAuth, async (req, res) => {
   const { db, user } = req;
   const { pin } = req.body || {};
   if (!verifyPin(user, pin)) {
@@ -352,7 +360,7 @@ app.post('/api/card/activate', requireAuth, (req, res) => {
     createdAt: new Date().toISOString()
   });
 
-  writeDb(db);
+  await writeDb(db);
   res.json({ message: '$50.00 submitted! Card is now awaiting Admin activation.' });
 });
 
@@ -365,14 +373,14 @@ app.post('/api/card/reveal', requireAuth, (req, res) => {
   res.json({ pan: user.card.pan, expiry: user.card.expiry, cvv: user.card.cvv });
 });
 
-app.post('/api/card/freeze', requireAuth, (req, res) => {
+app.post('/api/card/freeze', requireAuth, async (req, res) => {
   const { db, user } = req;
   user.card.frozen = !user.card.frozen;
-  writeDb(db);
+  await writeDb(db);
   res.json({ frozen: user.card.frozen, message: user.card.frozen ? 'Virtual Visa Card frozen.' : 'Virtual Visa Card unfrozen.' });
 });
 
-app.post('/api/card/topup', requireAuth, (req, res) => {
+app.post('/api/card/topup', requireAuth, async (req, res) => {
   const { db, user } = req;
   const { amount, pin } = req.body || {};
   if (!verifyPin(user, pin)) {
@@ -394,11 +402,11 @@ app.post('/api/card/topup', requireAuth, (req, res) => {
     createdAt: new Date().toISOString()
   });
 
-  writeDb(db);
+  await writeDb(db);
   res.json({ message: `Added $${amt.toFixed(2)} to your Virtual Visa Card.` });
 });
 
-app.post('/api/withdrawals', requireAuth, (req, res) => {
+app.post('/api/withdrawals', requireAuth, async (req, res) => {
   const { db, user } = req;
   const { methodType, countryCode, countryName, localCurrency, estimatedLocal, amount, payoutDetails, pin } = req.body || {};
   if (!verifyPin(user, pin)) {
@@ -440,11 +448,11 @@ app.post('/api/withdrawals', requireAuth, (req, res) => {
     createdAt: new Date().toISOString()
   });
 
-  writeDb(db);
+  await writeDb(db);
   res.status(201).json({ message: 'Withdrawal submitted! Admin Desk will process your payout shortly.' });
 });
 
-app.post('/api/kyc', requireAuth, (req, res) => {
+app.post('/api/kyc', requireAuth, async (req, res) => {
   const { db, user } = req;
   const { idFront, idBack, selfieWithId } = req.body || {};
   if (!idFront || !idBack || !selfieWithId) {
@@ -460,14 +468,14 @@ app.post('/api/kyc', requireAuth, (req, res) => {
   user.kycStatus = 'PENDING';
   user.kycNote = '';
 
-  writeDb(db);
+  await writeDb(db);
   res.json({ message: 'KYC documents uploaded! Admin will review them shortly.' });
 });
 
 /* =========================================================================
    ADMIN ROUTES
    ========================================================================= */
-app.post('/api/admin/deposits/:id/approve', requireAuth, requireAdmin, (req, res) => {
+app.post('/api/admin/deposits/:id/approve', requireAuth, requireAdmin, async (req, res) => {
   const { db } = req;
   const dep = db.deposits.find(d => d.id === req.params.id);
   if (!dep || dep.status !== 'PENDING') {
@@ -498,11 +506,11 @@ app.post('/api/admin/deposits/:id/approve', requireAuth, requireAdmin, (req, res
     createdAt: new Date().toISOString()
   });
 
-  writeDb(db);
+  await writeDb(db);
   res.json({ message: `Approved $${dep.amountUSD.toFixed(2)} deposit for ${user.name}.` });
 });
 
-app.post('/api/admin/deposits/:id/decline', requireAuth, requireAdmin, (req, res) => {
+app.post('/api/admin/deposits/:id/decline', requireAuth, requireAdmin, async (req, res) => {
   const { db } = req;
   const dep = db.deposits.find(d => d.id === req.params.id);
   if (!dep || dep.status !== 'PENDING') {
@@ -510,11 +518,11 @@ app.post('/api/admin/deposits/:id/decline', requireAuth, requireAdmin, (req, res
   }
   dep.status = 'DECLINED';
   dep.note = 'Transaction hash could not be confirmed on-chain.';
-  writeDb(db);
+  await writeDb(db);
   res.json({ message: 'Deposit declined.' });
 });
 
-app.post('/api/admin/cards/:userId/activate', requireAuth, requireAdmin, (req, res) => {
+app.post('/api/admin/cards/:userId/activate', requireAuth, requireAdmin, async (req, res) => {
   const { db } = req;
   const user = db.users.find(u => u.id === req.params.userId && u.role === 'user');
   if (!user) return res.status(404).json({ error: 'User not found.' });
@@ -537,11 +545,11 @@ app.post('/api/admin/cards/:userId/activate', requireAuth, requireAdmin, (req, r
   const pendingTx = db.ledger.find(l => l.userId === user.id && l.type === 'CARD_ACTIVATION' && l.status === 'PENDING');
   if (pendingTx) pendingTx.status = 'COMPLETED';
 
-  writeDb(db);
+  await writeDb(db);
   res.json({ message: `Generated & Activated Visa Card (${generated.pan}) for ${user.name}.` });
 });
 
-app.post('/api/admin/cards/:userId/transaction', requireAuth, requireAdmin, (req, res) => {
+app.post('/api/admin/cards/:userId/transaction', requireAuth, requireAdmin, async (req, res) => {
   const { db } = req;
   const { merchant, type, amount } = req.body || {};
   const amt = Number(amount);
@@ -575,11 +583,11 @@ app.post('/api/admin/cards/:userId/transaction', requireAuth, requireAdmin, (req
     createdAt: new Date().toISOString()
   });
 
-  writeDb(db);
+  await writeDb(db);
   res.json({ message: `Logged ${type} of $${amt.toFixed(2)} on ${user.name}'s Visa card.` });
 });
 
-app.post('/api/admin/withdrawals/:id/paid', requireAuth, requireAdmin, (req, res) => {
+app.post('/api/admin/withdrawals/:id/paid', requireAuth, requireAdmin, async (req, res) => {
   const { db } = req;
   const w = db.withdrawals.find(x => x.id === req.params.id);
   if (!w || w.status !== 'PENDING') {
@@ -590,11 +598,11 @@ app.post('/api/admin/withdrawals/:id/paid', requireAuth, requireAdmin, (req, res
   const tx = db.ledger.find(l => l.userId === w.userId && l.subtitle.includes(w.id));
   if (tx) tx.status = 'COMPLETED';
 
-  writeDb(db);
+  await writeDb(db);
   res.json({ message: `Withdrawal ${w.id} marked as PAID.` });
 });
 
-app.post('/api/admin/withdrawals/:id/decline', requireAuth, requireAdmin, (req, res) => {
+app.post('/api/admin/withdrawals/:id/decline', requireAuth, requireAdmin, async (req, res) => {
   const { db } = req;
   const w = db.withdrawals.find(x => x.id === req.params.id);
   if (!w || w.status !== 'PENDING') {
@@ -617,31 +625,31 @@ app.post('/api/admin/withdrawals/:id/decline', requireAuth, requireAdmin, (req, 
     });
   }
 
-  writeDb(db);
+  await writeDb(db);
   res.json({ message: `Withdrawal declined & $${w.amountUSD.toFixed(2)} refunded to user.` });
 });
 
-app.post('/api/admin/kyc/:userId/approve', requireAuth, requireAdmin, (req, res) => {
+app.post('/api/admin/kyc/:userId/approve', requireAuth, requireAdmin, async (req, res) => {
   const { db } = req;
   const u = db.users.find(x => x.id === req.params.userId && x.role === 'user');
   if (!u) return res.status(404).json({ error: 'User not found.' });
   u.kycStatus = 'VERIFIED';
   u.kycNote = '';
-  writeDb(db);
+  await writeDb(db);
   res.json({ message: `KYC Verified for ${u.name}.` });
 });
 
-app.post('/api/admin/kyc/:userId/reject', requireAuth, requireAdmin, (req, res) => {
+app.post('/api/admin/kyc/:userId/reject', requireAuth, requireAdmin, async (req, res) => {
   const { db } = req;
   const u = db.users.find(x => x.id === req.params.userId && x.role === 'user');
   if (!u) return res.status(404).json({ error: 'User not found.' });
   u.kycStatus = 'REJECTED';
   u.kycNote = 'Document glare or mismatch detected. Please re-upload clear photos of your ID front, back, and selfie holding ID.';
-  writeDb(db);
+  await writeDb(db);
   res.json({ message: `KYC Rejected for ${u.name}.` });
 });
 
-app.put('/api/admin/wallets', requireAuth, requireAdmin, (req, res) => {
+app.put('/api/admin/wallets', requireAuth, requireAdmin, async (req, res) => {
   const { db } = req;
   const { wallets } = req.body || {};
   if (!wallets || typeof wallets !== 'object') {
@@ -652,10 +660,14 @@ app.put('/api/admin/wallets', requireAuth, requireAdmin, (req, res) => {
       db.cryptoWallets[key].address = wallets[key].trim();
     }
   });
-  writeDb(db);
+  await writeDb(db);
   res.json({ message: 'Platform crypto deposit addresses updated.' });
 });
 
-app.listen(PORT, () => {
-  console.log(`GLOBAL LINKBANK live server running at http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`GLOBAL LINKBANK live server running at http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;

@@ -1,9 +1,10 @@
-const fs = require('fs');
-const path = require('path');
+const { Pool } = require('pg');
 const bcrypt = require('bcryptjs');
 
-const DATA_DIR = path.join(__dirname, 'data');
-const DB_PATH = path.join(DATA_DIR, 'db.json');
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: false }
+});
 
 const INITIAL_DB = {
   cryptoWallets: {
@@ -18,64 +19,86 @@ const INITIAL_DB = {
   ledger: []
 };
 
-function ensureDb() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+let initPromise = null;
+
+async function ensureDb() {
+  if (!initPromise) {
+    initPromise = (async () => {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS glb_store (
+          id TEXT PRIMARY KEY,
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `);
+      const res = await pool.query('SELECT data FROM glb_store WHERE id = $1', ['main']);
+      if (res.rows.length === 0) {
+        await pool.query(
+          'INSERT INTO glb_store (id, data) VALUES ($1, $2::jsonb)',
+          ['main', JSON.stringify(INITIAL_DB)]
+        );
+      }
+    })();
   }
-  if (!fs.existsSync(DB_PATH)) {
-    fs.writeFileSync(DB_PATH, JSON.stringify(INITIAL_DB, null, 2), 'utf8');
-  }
+  return initPromise;
 }
 
-function readDb() {
-  ensureDb();
-  const raw = fs.readFileSync(DB_PATH, 'utf8');
-  return JSON.parse(raw);
+async function readDb() {
+  await ensureDb();
+  const res = await pool.query('SELECT data FROM glb_store WHERE id = $1', ['main']);
+  return res.rows[0].data;
 }
 
-function writeDb(data) {
-  ensureDb();
-  const tmpPath = DB_PATH + '.tmp';
-  fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf8');
-  fs.renameSync(tmpPath, DB_PATH);
+async function writeDb(data) {
+  await ensureDb();
+  await pool.query(
+    'UPDATE glb_store SET data = $1::jsonb, updated_at = NOW() WHERE id = $2',
+    [JSON.stringify(data), 'main']
+  );
 }
 
-function seedAdminFromEnv() {
-  const db = readDb();
-  const hasAdmin = db.users.some(u => u.role === 'admin');
-  if (!hasAdmin) {
-    const email = (process.env.ADMIN_EMAIL || 'admin@globallinkbank.com').trim().toLowerCase();
-    const password = process.env.ADMIN_PASSWORD || 'ChangeMeAdmin!2026';
-    const pin = process.env.ADMIN_PIN || '0000';
+let seedPromise = null;
+async function seedAdminFromEnv() {
+  if (!seedPromise) {
+    seedPromise = (async () => {
+      const db = await readDb();
+      const hasAdmin = db.users.some(u => u.role === 'admin');
+      if (!hasAdmin) {
+        const email = (process.env.ADMIN_EMAIL || 'admin@globallinkbank.com').trim().toLowerCase();
+        const password = process.env.ADMIN_PASSWORD || 'ChangeMeAdmin!2026';
+        const pin = process.env.ADMIN_PIN || '0000';
 
-    db.users.push({
-      id: 'usr_admin_01',
-      name: 'Admin Control Desk',
-      email,
-      passwordHash: bcrypt.hashSync(password, 10),
-      pinHash: bcrypt.hashSync(pin, 10),
-      countryCode: 'US',
-      accountCode: 'GLB-000001',
-      role: 'admin',
-      balanceUSD: 0,
-      kycStatus: 'VERIFIED',
-      kycNote: '',
-      kycDocs: null,
-      card: {
-        status: 'ACTIVE',
-        frozen: false,
-        balanceUSD: 0,
-        pan: '',
-        expiry: '',
-        cvv: '',
-        activatedAt: null,
-        transactions: []
-      },
-      createdAt: new Date().toISOString()
-    });
-    writeDb(db);
-    console.log(`[DB] Initialized Admin account (${email}) from environment.`);
+        db.users.push({
+          id: 'usr_admin_01',
+          name: 'Admin Control Desk',
+          email,
+          passwordHash: bcrypt.hashSync(password, 10),
+          pinHash: bcrypt.hashSync(pin, 10),
+          countryCode: 'US',
+          accountCode: 'GLB-000001',
+          role: 'admin',
+          balanceUSD: 0,
+          kycStatus: 'VERIFIED',
+          kycNote: '',
+          kycDocs: null,
+          card: {
+            status: 'ACTIVE',
+            frozen: false,
+            balanceUSD: 0,
+            pan: '',
+            expiry: '',
+            cvv: '',
+            activatedAt: null,
+            transactions: []
+          },
+          createdAt: new Date().toISOString()
+        });
+        await writeDb(db);
+        console.log(`[DB] Initialized Admin account (${email}) in Neon PostgreSQL.`);
+      }
+    })();
   }
+  return seedPromise;
 }
 
 function sanitizeUser(u) {
