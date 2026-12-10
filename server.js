@@ -406,6 +406,43 @@ app.post('/api/card/topup', requireAuth, async (req, res) => {
   res.json({ message: `Added $${amt.toFixed(2)} to your Virtual Visa Card.` });
 });
 
+app.post('/api/card/withdraw', requireAuth, async (req, res) => {
+  const { db, user } = req;
+  const { amount, pin } = req.body || {};
+  if (!verifyPin(user, pin)) {
+    return res.status(403).json({ error: 'Invalid 4-digit Transaction PIN.' });
+  }
+  const amt = Number(amount);
+  if (!Number.isFinite(amt) || amt <= 0 || amt > user.card.balanceUSD) {
+    return res.status(400).json({ error: 'Insufficient Virtual Visa Card balance.' });
+  }
+
+  user.card.balanceUSD = Number((user.card.balanceUSD - amt).toFixed(2));
+  user.balanceUSD = Number((user.balanceUSD + amt).toFixed(2));
+  user.card.transactions.unshift({
+    id: 'CTX-' + Math.floor(1000 + Math.random() * 9000),
+    merchant: 'Visa Card to Main Wallet',
+    type: 'DEBIT',
+    amountUSD: amt,
+    status: 'COMPLETED',
+    createdAt: new Date().toISOString()
+  });
+  db.ledger.unshift({
+    id: 'TXN-' + Math.floor(1000 + Math.random() * 9000),
+    userId: user.id,
+    type: 'CARD_WITHDRAW',
+    title: 'Transfer from Virtual Visa to Wallet',
+    subtitle: `Card •••• ${user.card.pan ? user.card.pan.slice(-4) : 'VISA'}`,
+    amountUSD: amt,
+    direction: 'CREDIT',
+    status: 'COMPLETED',
+    createdAt: new Date().toISOString()
+  });
+
+  await writeDb(db);
+  res.json({ message: `Transferred $${amt.toFixed(2)} from your Virtual Visa Card to your main wallet.` });
+});
+
 app.post('/api/withdrawals', requireAuth, async (req, res) => {
   const { db, user } = req;
   const { methodType, countryCode, countryName, localCurrency, estimatedLocal, amount, payoutDetails, pin } = req.body || {};

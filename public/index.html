@@ -1289,7 +1289,7 @@
             <div class="my-5 text-center space-y-2">
               <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-300 text-xl">🔒</div>
               <div class="font-display font-bold text-base text-white">Virtual Visa Card Inactive</div>
-              <p class="text-xs text-slate-400 max-w-xs mx-auto">Activate with a <strong class="text-amber-300">$50.00 deposit</strong>. Usable worldwide once approved in the Admin Dashboard.</p>
+              <p class="text-xs text-slate-400 max-w-xs mx-auto">Activate with a <strong class="text-amber-300">$50.00 deposit</strong>. Usable worldwide once approved — your $50.00 is loaded onto the card and ready to spend or transfer.</p>
             </div>
             <button onclick="${compact ? `setUserTab('card')` : `activateCardFromWallet()`}" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-display font-bold text-xs transition shadow-lg">
               ${compact ? 'Open Card Activation →' : 'Activate Card ($50.00 from Wallet)'}
@@ -1303,12 +1303,12 @@
           <div class="visa-card-locked rounded-3xl p-6 flex flex-col justify-between h-full border-amber-400/50">
             <div class="flex items-center justify-between">
               <span class="font-display font-bold text-xs tracking-widest text-amber-300 uppercase">GLOBAL LINKBANK VISA</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase animate-pulse">Pending Admin</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase animate-pulse">Pending Approval</span>
             </div>
             <div class="my-6 text-center space-y-2">
               <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-300 text-xl">⏳</div>
               <div class="font-display font-bold text-base text-white">$50 Activation Under Review</div>
-              <p class="text-xs text-slate-400 max-w-xs mx-auto">Your $50 activation deposit is queued. Once Admin activates your account, your Visa card details will generate automatically.</p>
+              <p class="text-xs text-slate-400 max-w-xs mx-auto">Your $50.00 activation is being processed. Once approved, your live Visa card details will generate automatically.</p>
             </div>
             <div class="text-center text-[11px] text-amber-300/90 font-mono">Card Balance Reserved: $50.00</div>
           </div>
@@ -1378,7 +1378,7 @@
               <div>
                 <span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 text-[11px] font-semibold">$50 Activation Requirement</span>
                 <h3 class="font-display font-bold text-xl text-white mt-2">Activate Your Global LINKBANK Virtual Visa</h3>
-                <p class="text-xs text-slate-400 mt-1">To issue your dedicated USD Virtual Visa Card for global online subscriptions, ads, and international checkout, fund a <strong>$50.00 activation deposit</strong>. Once confirmed by Admin, your card becomes active with $50.00 ready to spend.</p>
+                <p class="text-xs text-slate-400 mt-1">To issue your dedicated USD Virtual Visa Card for global online subscriptions, ads, and international checkout, fund a <strong>$50.00 activation deposit</strong>. Once approved, your card becomes active with $50.00 ready to spend or transfer back to your wallet.</p>
               </div>
               <div class="grid sm:grid-cols-2 gap-3">
                 <div class="p-4 rounded-2xl bg-slate-950/90 border border-emerald-500/30 space-y-2">
@@ -1399,20 +1399,42 @@
             ` : card.status === 'PENDING_ACTIVATION' ? `
               <div class="py-6 text-center space-y-3">
                 <div class="text-3xl">⏳</div>
-                <h3 class="font-display font-bold text-lg text-white">Activation Request Sent to Admin Desk</h3>
-                <p class="text-xs text-slate-400 max-w-md mx-auto">Your $50.00 activation deposit is recorded. Once Admin approves your activation, your live Visa credentials will appear here.</p>
+                <h3 class="font-display font-bold text-lg text-white">Card Activation In Progress</h3>
+                <p class="text-xs text-slate-400 max-w-md mx-auto">Your $50.00 activation deposit is recorded. Once approved, your live Visa credentials and card-to-wallet transfer controls will appear here.</p>
               </div>
             ` : `
-              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-                <div>
-                  <h3 class="font-display font-bold text-lg text-white">Card Top-Up & Billing Details</h3>
-                  <p class="text-xs text-slate-400">Billing Address: 1209 Orange St, Wilmington, DE 19801, United States</p>
+              <div class="space-y-4 border-b border-slate-800 pb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 class="font-display font-bold text-lg text-white">Card Funding & Wallet Transfers</h3>
+                    <p class="text-xs text-slate-400">Billing Address: 1209 Orange St, Wilmington, DE 19801, United States</p>
+                  </div>
+                  <div class="text-right text-xs">
+                    <span class="text-slate-400">Wallet:</span> <strong class="font-mono text-emerald-400">${formatUSD(user.balanceUSD)}</strong>
+                    <span class="mx-1.5 text-slate-600">|</span>
+                    <span class="text-slate-400">Card:</span> <strong class="font-mono text-cyan-300">${formatUSD(card.balanceUSD)}</strong>
+                  </div>
                 </div>
-                <form onsubmit="handleCardTopup(event)" class="flex items-center gap-2">
-                  <input type="number" id="card-topup-amt" min="5" max="${user.balanceUSD}" step="0.01" required placeholder="USD"
-                    class="w-24 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 font-mono text-xs text-white outline-none" />
-                  <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">+ Top Up Card</button>
-                </form>
+
+                <div class="grid sm:grid-cols-2 gap-3">
+                  <form onsubmit="handleCardTopup(event)" class="p-3.5 rounded-2xl bg-slate-950/80 border border-emerald-500/25 space-y-2.5">
+                    <div class="text-xs font-bold text-emerald-300">↓ Load Card (Wallet → Visa)</div>
+                    <div class="flex items-center gap-2">
+                      <input type="number" id="card-topup-amt" min="1" max="${user.balanceUSD}" step="0.01" required placeholder="Amount USD"
+                        class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-mono text-xs text-white outline-none" />
+                      <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shrink-0">Load</button>
+                    </div>
+                  </form>
+
+                  <form onsubmit="handleCardWithdraw(event)" class="p-3.5 rounded-2xl bg-slate-950/80 border border-cyan-500/25 space-y-2.5">
+                    <div class="text-xs font-bold text-cyan-300">↑ Withdraw to Wallet (Visa → Wallet)</div>
+                    <div class="flex items-center gap-2">
+                      <input type="number" id="card-withdraw-amt" min="1" max="${card.balanceUSD}" step="0.01" required placeholder="Amount USD"
+                        class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-mono text-xs text-white outline-none" />
+                      <button type="submit" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition shrink-0">Withdraw</button>
+                    </div>
+                  </form>
+                </div>
               </div>
 
               <div>
@@ -1498,9 +1520,26 @@
     function handleCardTopup(e) {
       e.preventDefault();
       const amt = parseFloat(document.getElementById('card-topup-amt').value);
-      requireTransactionPin(`Top up Virtual Visa with ${formatUSD(amt)}`, async (pin) => {
+      requireTransactionPin(`Load ${formatUSD(amt)} onto Virtual Visa`, async (pin) => {
         try {
           const data = await apiFetch('/api/card/topup', {
+            method: 'POST',
+            body: JSON.stringify({ amount: amt, pin })
+          });
+          await refreshSession();
+          showToast(data.message, 'success');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    }
+
+    function handleCardWithdraw(e) {
+      e.preventDefault();
+      const amt = parseFloat(document.getElementById('card-withdraw-amt').value);
+      requireTransactionPin(`Withdraw ${formatUSD(amt)} from Virtual Visa to Wallet`, async (pin) => {
+        try {
+          const data = await apiFetch('/api/card/withdraw', {
             method: 'POST',
             body: JSON.stringify({ amount: amt, pin })
           });
