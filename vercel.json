@@ -16,6 +16,10 @@
       "dest": "/server.js"
     },
     {
+      "src": "/(logo-icon\\.jpg|logo-full\\.jpg)",
+      "dest": "/public/$1"
+    },
+    {
       "src": "/(.*)",
       "dest": "/public/index.html"
     }
