@@ -357,7 +357,7 @@
       { code: "YE", name: "Yemen", currency: "YER", rate: 250.0, rail: "SWIFT_LOCAL" },
       { code: "ZM", name: "Zambia", currency: "ZMW", rate: 27.1, rail: "MOBILE_BANK", networks: ["MTN MoMo Zambia", "Airtel Money Zambia", "Zamtel Kwacha", "Zanaco"] },
       { code: "ZW", name: "Zimbabwe", currency: "USD", rate: 1.00, rail: "MOBILE_BANK", networks: ["EcoCash Zimbabwe", "InnBucks", "CBZ Bank", "Steward Bank"] }
-    ];
+    ].sort((a, b) => a.name.localeCompare(b.name));
 
     /* =========================================================================
        2. LIVE API CLIENT & SESSION STATE
@@ -382,7 +382,7 @@
     let pendingPinCallback = null;
     let selectedDepositAsset = 'USDT_TRC20';
     let withdrawMode = 'FIAT';
-    let withdrawCountryCode = 'KE';
+    let withdrawCountryCode = 'US';
     let withdrawAmountInput = '';
 
     async function apiFetch(url, options = {}) {
@@ -1638,7 +1638,7 @@
             </div>
             <div>
               <label class="block text-xs text-slate-300 mb-1">Phone Number (with Code) or Account No. *</label>
-              <input type="text" id="f-account" required placeholder="e.g. +254712345678"
+              <input type="text" id="f-account" required placeholder="e.g. +1 555 019 2834"
                 class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 font-mono text-xs text-white outline-none" />
             </div>
           </div>
