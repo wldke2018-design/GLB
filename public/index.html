@@ -1,0 +1,2532 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLOBAL LINKBANK | Borderless Payments & Virtual Visa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#060913',
+            slateCard: '#0d1424',
+            emeraldBrand: '#10b981',
+            cyanBrand: '#06b6d4',
+            goldBrand: '#f59e0b',
+          },
+          animation: {
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 6s ease-in-out infinite',
+            'shimmer': 'shimmer 2.5s linear infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            },
+            shimmer: {
+              '0%': { backgroundPosition: '-200% 0' },
+              '100%': { backgroundPosition: '200% 0' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #060913;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .glass-panel {
+      background: rgba(13, 20, 36, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+    }
+    .glass-card-hover {
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glass-card-hover:hover {
+      border-color: rgba(16, 185, 129, 0.35);
+      transform: translateY(-2px);
+    }
+    .visa-card-bg {
+      background: radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.32) 0%, transparent 45%),
+                  radial-gradient(circle at 85% 85%, rgba(6, 182, 212, 0.35) 0%, transparent 50%),
+                  linear-gradient(135deg, #0b1325 0%, #091e2c 50%, #06141d 100%);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      box-shadow: 0 25px 50px -12px rgba(6, 182, 212, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+    }
+    .visa-card-locked {
+      background: linear-gradient(135deg, #111827 0%, #090d16 100%);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    .mesh-bg {
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.14) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.14) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(245, 158, 11, 0.06) 0px, transparent 50%);
+    }
+    .shimmer-text {
+      background: linear-gradient(90deg, #10b981, #06b6d4, #10b981);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 4s linear infinite;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #060913; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    .fade-in {
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="mesh-bg min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2.5 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- Transaction PIN Verification Modal -->
+  <div id="pin-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <div class="glass-panel rounded-2xl max-w-sm w-full p-6 border border-emerald-500/30 fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-white text-base">Authorize Action</h3>
+            <p class="text-xs text-slate-400" id="pin-modal-subtitle">Enter your 4-digit Transaction PIN</p>
+          </div>
+        </div>
+        <button onclick="closePinModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-white/5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="pin-verify-form" class="space-y-4">
+        <div>
+          <input type="password" id="pin-modal-input" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" required placeholder="••••"
+            class="w-full text-center tracking-[0.75em] font-mono text-2xl font-bold bg-slate-950/90 border border-slate-700 focus:border-emerald-400 rounded-xl py-3.5 text-white outline-none transition" />
+        </div>
+        <div class="flex gap-2.5">
+          <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:opacity-95 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-500/20">Verify PIN</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Generic Detail / Image / Receipt Modal -->
+  <div id="detail-modal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <div class="glass-panel rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col border border-slate-700/80 fade-in">
+      <div class="flex items-center justify-between p-5 border-b border-slate-800">
+        <h3 id="detail-modal-title" class="font-display font-bold text-lg text-white">Details</h3>
+        <button onclick="closeDetailModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-white/5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="detail-modal-body" class="p-5 overflow-y-auto space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Main Root App Container -->
+  <div id="app-root" class="flex-1 flex flex-col"></div>
+
+  <script>
+    /* =========================================================================
+       1. COMPLETE 195 UN-RECOGNIZED COUNTRIES + PAYOUT RAIL METADATA ENGINE
+       ========================================================================= */
+    const COUNTRIES_195 = [
+      { code: "KE", name: "Kenya", currency: "KES", rate: 129.50, rail: "MOBILE_BANK", networks: ["M-Pesa (Safaricom)", "Airtel Money", "PesaLink Bank Transfer"] },
+      { code: "UG", name: "Uganda", currency: "UGX", rate: 3680.00, rail: "MOBILE_BANK", networks: ["MTN MoMo Uganda", "Airtel Money Uganda", "Local Bank Transfer"] },
+      { code: "TZ", name: "Tanzania", currency: "TZS", rate: 2620.00, rail: "MOBILE_BANK", networks: ["M-Pesa (Vodacom)", "Mixx by Yas (Tigo Pesa)", "Airtel Money", "Halopesa", "CRDB / NMB Bank"] },
+      { code: "NG", name: "Nigeria", currency: "NGN", rate: 1580.00, rail: "NUBAN_BANK", banks: ["GTBank", "Access Bank", "Zenith Bank", "UBA", "First Bank of Nigeria", "OPay", "PalmPay", "Kuda Bank"] },
+      { code: "GH", name: "Ghana", currency: "GHS", rate: 15.60, rail: "MOBILE_BANK", networks: ["MTN MoMo Ghana", "Telecel Cash (Vodafone)", "AirtelTigo Money", "GhIPSS Bank Transfer"] },
+      { code: "SZ", name: "Eswatini (Swaziland)", currency: "SZL", rate: 18.10, rail: "MOBILE_BANK", networks: ["MTN MoMo Eswatini", "FNB Eswatini (EFT)", "Standard Bank Eswatini", "Nedbank Eswatini"] },
+      { code: "SO", name: "Somalia", currency: "USD", rate: 1.00, rail: "MOBILE_BANK", networks: ["EVC Plus (Hormuud)", "Zaad Service", "Sahal (Golis)", "Dahabshiil Wallet", "Premier Bank Somalia"] },
+      { code: "SD", name: "Sudan", currency: "SDG", rate: 601.50, rail: "SWIFT_LOCAL", networks: ["Bank of Khartoum (Bankak)", "Faisal Islamic Bank", "Omdurman National Bank", "Local Remittance Agent"] },
+      { code: "US", name: "United States", currency: "USD", rate: 1.00, rail: "DOMESTIC_ROUTING", routingLabel: "9-Digit ABA Routing Number" },
+      { code: "GB", name: "United Kingdom", currency: "GBP", rate: 0.78, rail: "DOMESTIC_ROUTING", routingLabel: "6-Digit UK Sort Code" },
+      { code: "CA", name: "Canada", currency: "CAD", rate: 1.38, rail: "DOMESTIC_ROUTING", routingLabel: "Institution + 5-Digit Transit Number" },
+      { code: "AU", name: "Australia", currency: "AUD", rate: 1.52, rail: "DOMESTIC_ROUTING", routingLabel: "6-Digit BSB Code" },
+      { code: "ZA", name: "South Africa", currency: "ZAR", rate: 18.10, rail: "NUBAN_BANK", banks: ["FNB", "Standard Bank", "Absa", "Nedbank", "Capitec Bank"] },
+      { code: "RW", name: "Rwanda", currency: "RWF", rate: 1365.00, rail: "MOBILE_BANK", networks: ["MTN MoMo Rwanda", "Airtel Money Rwanda", "Bank of Kigali"] },
+      { code: "IN", name: "India", currency: "INR", rate: 84.40, rail: "NUBAN_BANK", banks: ["UPI ID (GPay/PhonePe/Paytm)", "HDFC Bank (IFSC)", "SBI (IFSC)", "ICICI Bank (IFSC)", "Axis Bank (IFSC)"] },
+      { code: "AE", name: "United Arab Emirates", currency: "AED", rate: 3.67, rail: "SEPA_IBAN" },
+      { code: "AF", name: "Afghanistan", currency: "AFN", rate: 70.5, rail: "SWIFT_LOCAL" },
+      { code: "AL", name: "Albania", currency: "ALL", rate: 92.0, rail: "SEPA_IBAN" },
+      { code: "DZ", name: "Algeria", currency: "DZD", rate: 134.0, rail: "SWIFT_LOCAL" },
+      { code: "AD", name: "Andorra", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "AO", name: "Angola", currency: "AOA", rate: 912.0, rail: "SWIFT_LOCAL" },
+      { code: "AG", name: "Antigua and Barbuda", currency: "XCD", rate: 2.70, rail: "SWIFT_LOCAL" },
+      { code: "AR", name: "Argentina", currency: "ARS", rate: 1015.0, rail: "SWIFT_LOCAL" },
+      { code: "AM", name: "Armenia", currency: "AMD", rate: 388.0, rail: "SWIFT_LOCAL" },
+      { code: "AT", name: "Austria", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "AZ", name: "Azerbaijan", currency: "AZN", rate: 1.70, rail: "SWIFT_LOCAL" },
+      { code: "BS", name: "Bahamas", currency: "BSD", rate: 1.00, rail: "SWIFT_LOCAL" },
+      { code: "BH", name: "Bahrain", currency: "BHD", rate: 0.38, rail: "SEPA_IBAN" },
+      { code: "BD", name: "Bangladesh", currency: "BDT", rate: 119.5, rail: "MOBILE_BANK", networks: ["bKash", "Nagad", "Rocket", "Local Bank"] },
+      { code: "BB", name: "Barbados", currency: "BBD", rate: 2.00, rail: "SWIFT_LOCAL" },
+      { code: "BY", name: "Belarus", currency: "BYN", rate: 3.28, rail: "SWIFT_LOCAL" },
+      { code: "BE", name: "Belgium", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "BZ", name: "Belize", currency: "BZD", rate: 2.00, rail: "SWIFT_LOCAL" },
+      { code: "BJ", name: "Benin", currency: "XOF", rate: 605.0, rail: "MOBILE_BANK", networks: ["MTN MoMo Benin", "Moov Money", "Bank Transfer"] },
+      { code: "BT", name: "Bhutan", currency: "BTN", rate: 84.4, rail: "SWIFT_LOCAL" },
+      { code: "BO", name: "Bolivia", currency: "BOB", rate: 6.91, rail: "SWIFT_LOCAL" },
+      { code: "BA", name: "Bosnia and Herzegovina", currency: "BAM", rate: 1.80, rail: "SEPA_IBAN" },
+      { code: "BW", name: "Botswana", currency: "BWP", rate: 13.5, rail: "MOBILE_BANK", networks: ["Orange Money", "MyZaka (Mascom)", "FNB Botswana"] },
+      { code: "BR", name: "Brazil", currency: "BRL", rate: 5.80, rail: "NUBAN_BANK", banks: ["PIX Instant Key", "Nubank", "Itaú Unibanco", "Banco do Brasil", "Bradesco"] },
+      { code: "BN", name: "Brunei", currency: "BND", rate: 1.34, rail: "SWIFT_LOCAL" },
+      { code: "BG", name: "Bulgaria", currency: "BGN", rate: 1.80, rail: "SEPA_IBAN" },
+      { code: "BF", name: "Burkina Faso", currency: "XOF", rate: 605.0, rail: "MOBILE_BANK", networks: ["Orange Money", "Moov Money", "Coris Bank"] },
+      { code: "BI", name: "Burundi", currency: "BIF", rate: 2910.0, rail: "MOBILE_BANK", networks: ["Lumicash", "EcoCash Burundi", "CRDB Bank"] },
+      { code: "CV", name: "Cabo Verde", currency: "CVE", rate: 101.5, rail: "SWIFT_LOCAL" },
+      { code: "KH", name: "Cambodia", currency: "KHR", rate: 4060.0, rail: "MOBILE_BANK", networks: ["ABA Bank / Bakong", "Wing Money", "ACLEDA"] },
+      { code: "CM", name: "Cameroon", currency: "XAF", rate: 605.0, rail: "MOBILE_BANK", networks: ["MTN MoMo Cameroon", "Orange Money Cameroon", "Afriland First Bank"] },
+      { code: "CF", name: "Central African Republic", currency: "XAF", rate: 605.0, rail: "MOBILE_BANK", networks: ["Orange Money", "Telecel", "Ecobank"] },
+      { code: "TD", name: "Chad", currency: "XAF", rate: 605.0, rail: "MOBILE_BANK", networks: ["Airtel Money Chad", "Moov Money", "Ecobank"] },
+      { code: "CL", name: "Chile", currency: "CLP", rate: 975.0, rail: "SWIFT_LOCAL" },
+      { code: "CN", name: "China", currency: "CNY", rate: 7.24, rail: "NUBAN_BANK", banks: ["Alipay", "WeChat Pay", "ICBC", "Bank of China", "China Construction Bank"] },
+      { code: "CO", name: "Colombia", currency: "COP", rate: 4380.0, rail: "NUBAN_BANK", banks: ["Nequi", "Daviplata", "Bancolombia", "Davivienda"] },
+      { code: "KM", name: "Comoros", currency: "KMF", rate: 453.0, rail: "SWIFT_LOCAL" },
+      { code: "CG", name: "Congo (Brazzaville)", currency: "XAF", rate: 605.0, rail: "MOBILE_BANK", networks: ["MTN MoMo", "Airtel Money", "BGFI Bank"] },
+      { code: "CD", name: "Congo (DRC)", currency: "CDF", rate: 2850.0, rail: "MOBILE_BANK", networks: ["M-Pesa Vodacom DRC", "Airtel Money DRC", "Orange Money DRC", "Rawbank / Equity BCDC"] },
+      { code: "CR", name: "Costa Rica", currency: "CRC", rate: 512.0, rail: "SEPA_IBAN" },
+      { code: "CI", name: "Côte d'Ivoire", currency: "XOF", rate: 605.0, rail: "MOBILE_BANK", networks: ["Wave Côte d'Ivoire", "Orange Money", "MTN MoMo", "Moov Money"] },
+      { code: "HR", name: "Croatia", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "CU", name: "Cuba", currency: "CUP", rate: 24.0, rail: "SWIFT_LOCAL" },
+      { code: "CY", name: "Cyprus", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "CZ", name: "Czech Republic", currency: "CZK", rate: 23.4, rail: "SEPA_IBAN" },
+      { code: "DK", name: "Denmark", currency: "DKK", rate: 6.88, rail: "SEPA_IBAN" },
+      { code: "DJ", name: "Djibouti", currency: "DJF", rate: 177.7, rail: "MOBILE_BANK", networks: ["D-Money", "Waafi", "CAC International Bank"] },
+      { code: "DM", name: "Dominica", currency: "XCD", rate: 2.70, rail: "SWIFT_LOCAL" },
+      { code: "DO", name: "Dominican Republic", currency: "DOP", rate: 60.2, rail: "SWIFT_LOCAL" },
+      { code: "EC", name: "Ecuador", currency: "USD", rate: 1.00, rail: "SWIFT_LOCAL" },
+      { code: "EG", name: "Egypt", currency: "EGP", rate: 49.5, rail: "MOBILE_BANK", networks: ["InstaPay Egypt", "Vodafone Cash", "CIB / NBE Bank"] },
+      { code: "SV", name: "El Salvador", currency: "USD", rate: 1.00, rail: "SWIFT_LOCAL" },
+      { code: "GQ", name: "Equatorial Guinea", currency: "XAF", rate: 605.0, rail: "SWIFT_LOCAL" },
+      { code: "ER", name: "Eritrea", currency: "ERN", rate: 15.0, rail: "SWIFT_LOCAL" },
+      { code: "EE", name: "Estonia", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "ET", name: "Ethiopia", currency: "ETB", rate: 124.0, rail: "MOBILE_BANK", networks: ["Telebirr", "CBE Birr", "Commercial Bank of Ethiopia", "Awash Bank"] },
+      { code: "FJ", name: "Fiji", currency: "FJD", rate: 2.26, rail: "SWIFT_LOCAL" },
+      { code: "FI", name: "Finland", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "FR", name: "France", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "GA", name: "Gabon", currency: "XAF", rate: 605.0, rail: "MOBILE_BANK", networks: ["Airtel Money Gabon", "Moov Money", "BGFI Bank"] },
+      { code: "GM", name: "Gambia", currency: "GMD", rate: 71.0, rail: "MOBILE_BANK", networks: ["Wave Gambia", "Afrimoney", "QMoney", "Trust Bank"] },
+      { code: "GE", name: "Georgia", currency: "GEL", rate: 2.74, rail: "SEPA_IBAN" },
+      { code: "DE", name: "Germany", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "GR", name: "Greece", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "GD", name: "Grenada", currency: "XCD", rate: 2.70, rail: "SWIFT_LOCAL" },
+      { code: "GT", name: "Guatemala", currency: "GTQ", rate: 7.72, rail: "SWIFT_LOCAL" },
+      { code: "GN", name: "Guinea", currency: "GNF", rate: 8620.0, rail: "MOBILE_BANK", networks: ["Orange Money Guinea", "MTN MoMo", "Ecobank"] },
+      { code: "GW", name: "Guinea-Bissau", currency: "XOF", rate: 605.0, rail: "MOBILE_BANK", networks: ["Orange Money", "MTN MoMo"] },
+      { code: "GY", name: "Guyana", currency: "GYD", rate: 209.0, rail: "SWIFT_LOCAL" },
+      { code: "HT", name: "Haiti", currency: "HTG", rate: 131.5, rail: "MOBILE_BANK", networks: ["MonCash", "Natcash", "Unibank"] },
+      { code: "VA", name: "Holy See (Vatican City)", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "HN", name: "Honduras", currency: "HNL", rate: 25.2, rail: "SWIFT_LOCAL" },
+      { code: "HU", name: "Hungary", currency: "HUF", rate: 382.0, rail: "SEPA_IBAN" },
+      { code: "IS", name: "Iceland", currency: "ISK", rate: 138.0, rail: "SEPA_IBAN" },
+      { code: "ID", name: "Indonesia", currency: "IDR", rate: 15850.0, rail: "NUBAN_BANK", banks: ["GoPay", "OVO", "DANA", "BCA", "Bank Mandiri", "BRI"] },
+      { code: "IR", name: "Iran", currency: "IRR", rate: 42000.0, rail: "SWIFT_LOCAL" },
+      { code: "IQ", name: "Iraq", currency: "IQD", rate: 1310.0, rail: "MOBILE_BANK", networks: ["ZainCash", "AsiaHawala", "Trade Bank of Iraq"] },
+      { code: "IE", name: "Ireland", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "IL", name: "Israel", currency: "ILS", rate: 3.65, rail: "SEPA_IBAN" },
+      { code: "IT", name: "Italy", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "JM", name: "Jamaica", currency: "JMD", rate: 157.5, rail: "SWIFT_LOCAL" },
+      { code: "JP", name: "Japan", currency: "JPY", rate: 151.0, rail: "SWIFT_LOCAL" },
+      { code: "JO", name: "Jordan", currency: "JOD", rate: 0.71, rail: "SEPA_IBAN" },
+      { code: "KZ", name: "Kazakhstan", currency: "KZT", rate: 495.0, rail: "SEPA_IBAN" },
+      { code: "KI", name: "Kiribati", currency: "AUD", rate: 1.52, rail: "SWIFT_LOCAL" },
+      { code: "KP", name: "Korea, North", currency: "KPW", rate: 900.0, rail: "SWIFT_LOCAL" },
+      { code: "KR", name: "Korea, South", currency: "KRW", rate: 1395.0, rail: "SWIFT_LOCAL" },
+      { code: "KW", name: "Kuwait", currency: "KWD", rate: 0.31, rail: "SEPA_IBAN" },
+      { code: "KG", name: "Kyrgyzstan", currency: "KGS", rate: 86.5, rail: "SWIFT_LOCAL" },
+      { code: "LA", name: "Laos", currency: "LAK", rate: 21900.0, rail: "SWIFT_LOCAL" },
+      { code: "LV", name: "Latvia", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "LB", name: "Lebanon", currency: "LBP", rate: 89500.0, rail: "SWIFT_LOCAL" },
+      { code: "LS", name: "Lesotho", currency: "LSL", rate: 18.1, rail: "MOBILE_BANK", networks: ["M-Pesa Lesotho", "EcoCash Lesotho", "Standard Lesotho Bank"] },
+      { code: "LR", name: "Liberia", currency: "LRD", rate: 188.0, rail: "MOBILE_BANK", networks: ["MTN MoMo Liberia", "Orange Money Liberia", "Ecobank"] },
+      { code: "LY", name: "Libya", currency: "LYD", rate: 4.85, rail: "SWIFT_LOCAL" },
+      { code: "LI", name: "Liechtenstein", currency: "CHF", rate: 0.88, rail: "SEPA_IBAN" },
+      { code: "LT", name: "Lithuania", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "LU", name: "Luxembourg", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "MG", name: "Madagascar", currency: "MGA", rate: 4650.0, rail: "MOBILE_BANK", networks: ["MVola", "Orange Money", "Airtel Money"] },
+      { code: "MW", name: "Malawi", currency: "MWK", rate: 1735.0, rail: "MOBILE_BANK", networks: ["Airtel Money Malawi", "TNM Mpamba", "National Bank of Malawi"] },
+      { code: "MY", name: "Malaysia", currency: "MYR", rate: 4.45, rail: "NUBAN_BANK", banks: ["DuitNow", "Maybank", "CIMB Bank", "Public Bank"] },
+      { code: "MV", name: "Maldives", currency: "MVR", rate: 15.4, rail: "SWIFT_LOCAL" },
+      { code: "ML", name: "Mali", currency: "XOF", rate: 605.0, rail: "MOBILE_BANK", networks: ["Orange Money Mali", "Moov Money", "Bank of Africa"] },
+      { code: "MT", name: "Malta", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "MH", name: "Marshall Islands", currency: "USD", rate: 1.00, rail: "SWIFT_LOCAL" },
+      { code: "MR", name: "Mauritania", currency: "MRU", rate: 39.8, rail: "MOBILE_BANK", networks: ["Bankily", "Masrvi", "Sedad"] },
+      { code: "MU", name: "Mauritius", currency: "MUR", rate: 46.2, rail: "SEPA_IBAN" },
+      { code: "MX", name: "Mexico", currency: "MXN", rate: 20.1, rail: "NUBAN_BANK", banks: ["SPEI / CLABE", "BBVA México", "Santander", "Banorte"] },
+      { code: "FM", name: "Micronesia", currency: "USD", rate: 1.00, rail: "SWIFT_LOCAL" },
+      { code: "MD", name: "Moldova", currency: "MDL", rate: 18.1, rail: "SEPA_IBAN" },
+      { code: "MC", name: "Monaco", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "MN", name: "Mongolia", currency: "MNT", rate: 3410.0, rail: "SWIFT_LOCAL" },
+      { code: "ME", name: "Montenegro", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "MA", name: "Morocco", currency: "MAD", rate: 9.95, rail: "SWIFT_LOCAL" },
+      { code: "MZ", name: "Mozambique", currency: "MZN", rate: 63.9, rail: "MOBILE_BANK", networks: ["M-Pesa Mozambique", "e-Mola", "Millennium BIM"] },
+      { code: "MM", name: "Myanmar", currency: "MMK", rate: 2100.0, rail: "MOBILE_BANK", networks: ["KBZPay", "WavePay", "CB Bank"] },
+      { code: "NA", name: "Namibia", currency: "NAD", rate: 18.1, rail: "NUBAN_BANK", banks: ["FNB Namibia", "Bank Windhoek", "Standard Bank Namibia"] },
+      { code: "NR", name: "Nauru", currency: "AUD", rate: 1.52, rail: "SWIFT_LOCAL" },
+      { code: "NP", name: "Nepal", currency: "NPR", rate: 135.0, rail: "MOBILE_BANK", networks: ["eSewa", "Khalti", "Nepal Investment Mega Bank"] },
+      { code: "NL", name: "Netherlands", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "NZ", name: "New Zealand", currency: "NZD", rate: 1.68, rail: "DOMESTIC_ROUTING", routingLabel: "Bank-Branch Code" },
+      { code: "NI", name: "Nicaragua", currency: "NIO", rate: 36.8, rail: "SWIFT_LOCAL" },
+      { code: "NE", name: "Niger", currency: "XOF", rate: 605.0, rail: "MOBILE_BANK", networks: ["Airtel Money", "Moov Money", "Ecobank"] },
+      { code: "MK", name: "North Macedonia", currency: "MKD", rate: 56.5, rail: "SEPA_IBAN" },
+      { code: "NO", name: "Norway", currency: "NOK", rate: 10.9, rail: "SEPA_IBAN" },
+      { code: "OM", name: "Oman", currency: "OMR", rate: 0.38, rail: "SEPA_IBAN" },
+      { code: "PK", name: "Pakistan", currency: "PKR", rate: 278.0, rail: "MOBILE_BANK", networks: ["JazzCash", "Easypaisa", "SadaPay / NayaPay", "HBL / Meezan Bank"] },
+      { code: "PW", name: "Palau", currency: "USD", rate: 1.00, rail: "SWIFT_LOCAL" },
+      { code: "PS", name: "Palestine", currency: "ILS", rate: 3.65, rail: "SEPA_IBAN" },
+      { code: "PA", name: "Panama", currency: "PAB", rate: 1.00, rail: "SWIFT_LOCAL" },
+      { code: "PG", name: "Papua New Guinea", currency: "PGK", rate: 3.98, rail: "SWIFT_LOCAL" },
+      { code: "PY", name: "Paraguay", currency: "PYG", rate: 7810.0, rail: "SWIFT_LOCAL" },
+      { code: "PE", name: "Peru", currency: "PEN", rate: 3.76, rail: "SWIFT_LOCAL" },
+      { code: "PH", name: "Philippines", currency: "PHP", rate: 58.6, rail: "NUBAN_BANK", banks: ["GCash", "Maya", "BDO Unibank", "BPI", "UnionBank"] },
+      { code: "PL", name: "Poland", currency: "PLN", rate: 4.02, rail: "SEPA_IBAN" },
+      { code: "PT", name: "Portugal", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "QA", name: "Qatar", currency: "QAR", rate: 3.64, rail: "SEPA_IBAN" },
+      { code: "RO", name: "Romania", currency: "RON", rate: 4.58, rail: "SEPA_IBAN" },
+      { code: "RU", name: "Russia", currency: "RUB", rate: 98.5, rail: "SWIFT_LOCAL" },
+      { code: "KN", name: "Saint Kitts and Nevis", currency: "XCD", rate: 2.70, rail: "SWIFT_LOCAL" },
+      { code: "LC", name: "Saint Lucia", currency: "XCD", rate: 2.70, rail: "SWIFT_LOCAL" },
+      { code: "VC", name: "Saint Vincent and the Grenadines", currency: "XCD", rate: 2.70, rail: "SWIFT_LOCAL" },
+      { code: "WS", name: "Samoa", currency: "WST", rate: 2.78, rail: "SWIFT_LOCAL" },
+      { code: "SM", name: "San Marino", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "ST", name: "Sao Tome and Principe", currency: "STN", rate: 22.5, rail: "SWIFT_LOCAL" },
+      { code: "SA", name: "Saudi Arabia", currency: "SAR", rate: 3.75, rail: "SEPA_IBAN" },
+      { code: "SN", name: "Senegal", currency: "XOF", rate: 605.0, rail: "MOBILE_BANK", networks: ["Wave Senegal", "Orange Money Senegal", "Free Money", "CBAO"] },
+      { code: "RS", name: "Serbia", currency: "RSD", rate: 107.8, rail: "SEPA_IBAN" },
+      { code: "SC", name: "Seychelles", currency: "SCR", rate: 13.8, rail: "SEPA_IBAN" },
+      { code: "SL", name: "Sierra Leone", currency: "SLE", rate: 22.6, rail: "MOBILE_BANK", networks: ["Orange Money SL", "Afrimoney", "Rokel Commercial Bank"] },
+      { code: "SG", name: "Singapore", currency: "SGD", rate: 1.34, rail: "NUBAN_BANK", banks: ["PayNow", "DBS Bank", "OCBC", "UOB"] },
+      { code: "SK", name: "Slovakia", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "SI", name: "Slovenia", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "SB", name: "Solomon Islands", currency: "SBD", rate: 8.45, rail: "SWIFT_LOCAL" },
+      { code: "SS", name: "South Sudan", currency: "SSP", rate: 3250.0, rail: "MOBILE_BANK", networks: ["m-Gurush", "MTN MoMo South Sudan", "Equity Bank South Sudan"] },
+      { code: "ES", name: "Spain", currency: "EUR", rate: 0.92, rail: "SEPA_IBAN" },
+      { code: "LK", name: "Sri Lanka", currency: "LKR", rate: 292.0, rail: "SWIFT_LOCAL" },
+      { code: "SR", name: "Suriname", currency: "SRD", rate: 35.4, rail: "SWIFT_LOCAL" },
+      { code: "SE", name: "Sweden", currency: "SEK", rate: 10.8, rail: "SEPA_IBAN" },
+      { code: "CH", name: "Switzerland", currency: "CHF", rate: 0.88, rail: "SEPA_IBAN" },
+      { code: "SY", name: "Syria", currency: "SYP", rate: 13000.0, rail: "SWIFT_LOCAL" },
+      { code: "TJ", name: "Tajikistan", currency: "TJS", rate: 10.6, rail: "SWIFT_LOCAL" },
+      { code: "TH", name: "Thailand", currency: "THB", rate: 34.4, rail: "NUBAN_BANK", banks: ["PromptPay", "Kasikornbank", "SCB", "Bangkok Bank"] },
+      { code: "TL", name: "Timor-Leste", currency: "USD", rate: 1.00, rail: "SWIFT_LOCAL" },
+      { code: "TG", name: "Togo", currency: "XOF", rate: 605.0, rail: "MOBILE_BANK", networks: ["TMoney (Togocom)", "Flooz (Moov)", "Ecobank"] },
+      { code: "TO", name: "Tonga", currency: "TOP", rate: 2.36, rail: "SWIFT_LOCAL" },
+      { code: "TT", name: "Trinidad and Tobago", currency: "TTD", rate: 6.78, rail: "SWIFT_LOCAL" },
+      { code: "TN", name: "Tunisia", currency: "TND", rate: 3.12, rail: "SEPA_IBAN" },
+      { code: "TR", name: "Turkey", currency: "TRY", rate: 34.5, rail: "SEPA_IBAN" },
+      { code: "TM", name: "Turkmenistan", currency: "TMT", rate: 3.50, rail: "SWIFT_LOCAL" },
+      { code: "TV", name: "Tuvalu", currency: "AUD", rate: 1.52, rail: "SWIFT_LOCAL" },
+      { code: "UA", name: "Ukraine", currency: "UAH", rate: 41.3, rail: "SEPA_IBAN" },
+      { code: "UY", name: "Uruguay", currency: "UYU", rate: 42.1, rail: "SWIFT_LOCAL" },
+      { code: "UZ", name: "Uzbekistan", currency: "UZS", rate: 12820.0, rail: "SWIFT_LOCAL" },
+      { code: "VU", name: "Vanuatu", currency: "VUV", rate: 119.5, rail: "SWIFT_LOCAL" },
+      { code: "VE", name: "Venezuela", currency: "VES", rate: 46.5, rail: "SWIFT_LOCAL" },
+      { code: "VN", name: "Vietnam", currency: "VND", rate: 25350.0, rail: "NUBAN_BANK", banks: ["Vietcombank", "Techcombank", "MB Bank", "MoMo Vietnam"] },
+      { code: "YE", name: "Yemen", currency: "YER", rate: 250.0, rail: "SWIFT_LOCAL" },
+      { code: "ZM", name: "Zambia", currency: "ZMW", rate: 27.1, rail: "MOBILE_BANK", networks: ["MTN MoMo Zambia", "Airtel Money Zambia", "Zamtel Kwacha", "Zanaco"] },
+      { code: "ZW", name: "Zimbabwe", currency: "USD", rate: 1.00, rail: "MOBILE_BANK", networks: ["EcoCash Zimbabwe", "InnBucks", "CBZ Bank", "Steward Bank"] }
+    ];
+
+    /* =========================================================================
+       2. LIVE API CLIENT & SESSION STATE
+       ========================================================================= */
+    const TOKEN_KEY = 'glb_auth_token';
+
+    let appState = {
+      token: localStorage.getItem(TOKEN_KEY) || null,
+      user: null,
+      users: [],
+      deposits: [],
+      withdrawals: [],
+      ledger: [],
+      cryptoWallets: {},
+      activeTab: 'overview',
+      adminTab: 'overview',
+      authMode: 'login'
+    };
+
+    let cardDetailsRevealed = false;
+    let revealedCardData = null;
+    let pendingPinCallback = null;
+    let selectedDepositAsset = 'USDT_TRC20';
+    let withdrawMode = 'FIAT';
+    let withdrawCountryCode = 'KE';
+    let withdrawAmountInput = '';
+
+    async function apiFetch(url, options = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      if (appState.token) {
+        headers['Authorization'] = `Bearer ${appState.token}`;
+      }
+      const res = await fetch(url, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 401 && appState.token) {
+          logout(false);
+        }
+        throw new Error(data.error || 'Request failed');
+      }
+      return data;
+    }
+
+    async function refreshSession() {
+      if (!appState.token) {
+        appState.user = null;
+        render();
+        return;
+      }
+      try {
+        const data = await apiFetch('/api/auth/me');
+        appState.user = data.user;
+        appState.cryptoWallets = data.cryptoWallets || {};
+        appState.users = data.users || [];
+        appState.deposits = data.deposits || [];
+        appState.withdrawals = data.withdrawals || [];
+        appState.ledger = data.ledger || [];
+      } catch (err) {
+        appState.token = null;
+        appState.user = null;
+        localStorage.removeItem(TOKEN_KEY);
+      }
+      render();
+    }
+
+    /* =========================================================================
+       3. UTILITIES, TOASTS & MODALS
+       ========================================================================= */
+    function formatUSD(amount) {
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(amount || 0));
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' · ' +
+             d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function copyText(text, label = 'Copied to clipboard') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label, 'success')).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(label, 'success');
+      } catch (err) {
+        showToast('Unable to copy text', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'border-emerald-500/40 bg-slate-900/95 text-emerald-300',
+        error: 'border-rose-500/40 bg-slate-900/95 text-rose-300',
+        warning: 'border-amber-500/40 bg-slate-900/95 text-amber-300',
+        info: 'border-cyan-500/40 bg-slate-900/95 text-cyan-300'
+      };
+      const icons = { success: '✓', error: '✕', warning: '!', info: 'i' };
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border backdrop-blur-xl shadow-2xl text-xs font-medium fade-in ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <span class="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center font-bold shrink-0">${icons[type]}</span>
+        <span class="flex-1 text-slate-100">${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(16px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3400);
+    }
+
+    function requireTransactionPin(subtitle, callback) {
+      if (!appState.user) return;
+      pendingPinCallback = callback;
+      document.getElementById('pin-modal-subtitle').textContent = subtitle || 'Enter your 4-digit Transaction PIN';
+      const input = document.getElementById('pin-modal-input');
+      input.value = '';
+      const modal = document.getElementById('pin-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 60);
+    }
+
+    function closePinModal() {
+      const modal = document.getElementById('pin-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingPinCallback = null;
+    }
+
+    document.getElementById('pin-verify-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const entered = document.getElementById('pin-modal-input').value.trim();
+      if (!/^\d{4}$/.test(entered)) {
+        showToast('Enter your 4-digit Transaction PIN.', 'error');
+        return;
+      }
+      const cb = pendingPinCallback;
+      closePinModal();
+      if (typeof cb === 'function') await cb(entered);
+    });
+
+    function openDetailModal(title, htmlContent) {
+      document.getElementById('detail-modal-title').textContent = title;
+      document.getElementById('detail-modal-body').innerHTML = htmlContent;
+      const modal = document.getElementById('detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderCryptoQrSvg(address) {
+      let hash = 0;
+      for (let i = 0; i < address.length; i++) {
+        hash = ((hash << 5) - hash) + address.charCodeAt(i);
+        hash |= 0;
+      }
+      const size = 21;
+      let cells = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const isFinder = (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+          let fill = false;
+          if (isFinder) {
+            const lr = r < 7 ? r : r - (size - 7);
+            const lc = c < 7 ? c : c - (size - 7);
+            fill = (lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4));
+          } else {
+            const seed = Math.abs(Math.sin(hash + r * 31 + c * 17));
+            fill = seed > 0.48;
+          }
+          if (fill) {
+            cells += `<rect x="${c * 6 + 8}" y="${r * 6 + 8}" width="5.2" height="5.2" rx="1" fill="#060913"/>`;
+          }
+        }
+      }
+      return `<svg viewBox="0 0 142 142" class="w-32 h-32 rounded-xl bg-white p-1.5 shadow-inner mx-auto">${cells}</svg>`;
+    }
+
+    function renderBrandLogo(sizeClass = 'w-9 h-9') {
+      return `
+        <div class="relative ${sizeClass} rounded-xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-400/40 flex items-center justify-center shadow-lg shadow-emerald-500/10 shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="18" r="13" stroke="url(#glb_grad1)" stroke-width="2.2"/>
+            <ellipse cx="18" cy="18" rx="6.5" ry="13" stroke="url(#glb_grad1)" stroke-width="1.8"/>
+            <path d="M6 18H30" stroke="#06b6d4" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M13 13.5L23 22.5M23 13.5L13 22.5" stroke="#10b981" stroke-width="2.2" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="glb_grad1" x1="5" y1="5" x2="31" y2="31" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#10b981"/>
+                <stop offset="1" stop-color="#06b6d4"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       4. AUTHENTICATION & PUBLIC PAYMENT PORTAL VIEW
+       ========================================================================= */
+    function renderAuthPortal() {
+      const mode = appState.authMode;
+      const countryOptions = COUNTRIES_195.map(c => `<option value="${c.code}">${c.name} (${c.currency})</option>`).join('');
+
+      return `
+        <div class="min-h-screen flex flex-col justify-between p-4 sm:p-6 lg:p-10">
+          <div class="max-w-6xl w-full mx-auto glass-panel rounded-2xl p-3.5 sm:px-6 flex flex-wrap items-center justify-between gap-3 border-emerald-500/20">
+            <div class="flex items-center gap-3">
+              ${renderBrandLogo('w-10 h-10')}
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-display font-extrabold tracking-tight text-base sm:text-lg text-white">GLOBAL <span class="shimmer-text">LINKBANK</span></span>
+                  <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">195 Countries</span>
+                </div>
+                <p class="text-[11px] text-slate-400 hidden sm:block">Global Remote Work Receiving · Crypto Rails · Virtual Visa Cards</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-emerald-300 font-medium">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              Live Production Network
+            </div>
+          </div>
+
+          <div class="max-w-6xl w-full mx-auto my-8 grid lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-6 space-y-6">
+              <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 text-xs font-medium">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                Borderless USD Accounts for Freelancers, Remote Teams & Global Trade
+              </div>
+              <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white leading-[1.12] tracking-tight">
+                Receive Global Payments. <span class="shimmer-text">Withdraw Anywhere.</span>
+              </h1>
+              <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-xl">
+                Share your <strong class="text-white">Email & Unique Account Code</strong> with international employers or peers, fund via <strong class="text-emerald-400">BTC, USDT, or WLD</strong>, unlock your <strong class="text-cyan-400">Global LINKBANK Virtual Visa Card</strong>, and cash out across all <strong class="text-white">195 countries</strong>—from M-Pesa, MTN MoMo, and NUBAN to SEPA, SWIFT, and Crypto.
+              </p>
+
+              <div class="visa-card-bg rounded-2xl p-5 max-w-md animate-float">
+                <div class="flex items-center justify-between mb-6">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                    <span class="font-display font-bold text-xs tracking-widest text-cyan-200 uppercase">GLOBAL LINKBANK VISA</span>
+                  </div>
+                  <span class="font-display font-extrabold italic text-lg text-white">VISA</span>
+                </div>
+                <div class="font-mono text-base sm:text-lg tracking-[0.2em] text-slate-200 mb-4">4532 •••• •••• ••••</div>
+                <div class="flex items-center justify-between text-xs text-slate-300">
+                  <div>
+                    <div class="text-[10px] text-slate-400 uppercase">Unique Receiving Address</div>
+                    <div class="font-mono text-emerald-300 font-semibold">GLB-XXXXXX</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-[10px] text-slate-400 uppercase">Supported Rails</div>
+                    <div class="text-cyan-300 font-medium">195 Countries + Crypto</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6">
+              <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-700/70">
+                <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-slate-950/90 border border-slate-800 mb-6">
+                  <button onclick="setAuthMode('login')" class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition ${mode === 'login' ? 'bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 shadow-lg' : 'text-slate-400 hover:text-white'}">
+                    Sign In
+                  </button>
+                  <button onclick="setAuthMode('register')" class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition ${mode === 'register' ? 'bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 shadow-lg' : 'text-slate-400 hover:text-white'}">
+                    Create Account
+                  </button>
+                  <button onclick="setAuthMode('pay')" class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition ${mode === 'pay' ? 'bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 shadow-lg' : 'text-amber-300/90 hover:text-amber-200'}">
+                    Pay a User ↗
+                  </button>
+                </div>
+
+                ${mode === 'login' ? `
+                  <form onsubmit="handleLogin(event)" class="space-y-4 fade-in">
+                    <div>
+                      <h2 class="font-display font-bold text-xl text-white">Welcome Back</h2>
+                      <p class="text-xs text-slate-400 mt-0.5">Access your multi-currency wallet, virtual Visa card & global payouts.</p>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-slate-300 mb-1.5">Email Address</label>
+                      <input type="email" id="login-email" required placeholder="you@domain.com"
+                        class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 text-sm text-white outline-none transition" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
+                      <input type="password" id="login-password" required placeholder="Enter your password"
+                        class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 text-sm text-white outline-none transition" />
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:opacity-95 text-slate-950 font-display font-bold text-sm transition shadow-lg shadow-emerald-500/20">
+                      Sign In to Global LinkBank
+                    </button>
+                  </form>
+                ` : ''}
+
+                ${mode === 'register' ? `
+                  <form onsubmit="handleRegister(event)" class="space-y-3.5 fade-in">
+                    <div>
+                      <h2 class="font-display font-bold text-xl text-white">Open Global Account</h2>
+                      <p class="text-xs text-slate-400 mt-0.5">Get your unique <code class="text-emerald-400">GLB-XXXXXX</code> receiving address & virtual Visa slot.</p>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Full Legal Name (Matches ID)</label>
+                        <input type="text" id="reg-name" required placeholder="Full legal name"
+                          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 text-sm text-white outline-none" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Country of Residence (195)</label>
+                        <select id="reg-country" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 text-sm text-white outline-none">
+                          ${countryOptions}
+                        </select>
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-slate-300 mb-1">Email Address (Shared for Payments)</label>
+                      <input type="email" id="reg-email" required placeholder="you@domain.com"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 text-sm text-white outline-none" />
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Account Password</label>
+                        <input type="password" id="reg-password" required minlength="6" placeholder="Min 6 characters"
+                          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 text-sm text-white outline-none" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-medium text-amber-300 mb-1">Set 4-Digit Transaction PIN *</label>
+                        <input type="password" id="reg-pin" required maxlength="4" pattern="[0-9]{4}" inputmode="numeric" placeholder="4 digits"
+                          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-amber-500/40 focus:border-amber-400 font-mono text-sm text-white outline-none" />
+                      </div>
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:opacity-95 text-slate-950 font-display font-bold text-sm transition shadow-lg shadow-emerald-500/20">
+                      Generate Account & Unique Code
+                    </button>
+                  </form>
+                ` : ''}
+
+                ${mode === 'pay' ? `
+                  <form onsubmit="handlePublicExternalPayment(event)" class="space-y-3.5 fade-in">
+                    <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200">
+                      <strong>Remote Work / External Remittance Portal:</strong> Employers, clients, or peers can pay any Global LinkBank user using their <strong>Email + Unique Account Code</strong>.
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Recipient Email *</label>
+                        <input type="email" id="pub-rec-email" required placeholder="recipient@domain.com"
+                          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 text-sm text-white outline-none" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Recipient Account Code *</label>
+                        <input type="text" id="pub-rec-code" required placeholder="GLB-XXXXXX"
+                          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 font-mono uppercase text-sm text-white outline-none" />
+                      </div>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Sender / Company Name *</label>
+                        <input type="text" id="pub-sender-name" required placeholder="Company or sender name"
+                          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 text-sm text-white outline-none" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Amount (USD) *</label>
+                        <input type="number" id="pub-amount" required min="1" step="0.01" placeholder="250.00"
+                          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 font-mono text-sm text-white outline-none" />
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-slate-300 mb-1">Payment Settlement Method</label>
+                      <select id="pub-method" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-sm text-white outline-none">
+                        <option value="INSTANT_VERIFIED">Instant Corporate / Remittance Settlement (Credits Immediately)</option>
+                        <option value="CRYPTO_ESCROW">Crypto Invoice Settlement (Queues for Admin Verification)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-slate-300 mb-1">Invoice / Work Reference Note</label>
+                      <input type="text" id="pub-note" placeholder="Invoice or project reference"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 text-sm text-white outline-none" />
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 hover:opacity-95 text-slate-950 font-display font-bold text-sm transition shadow-lg">
+                      Dispatch Payment to Recipient
+                    </button>
+                  </form>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+
+          <footer class="max-w-6xl w-full mx-auto text-center text-xs text-slate-500 pt-4">
+            GLOBAL LINKBANK Financial Infrastructure · 195-Country Payout Coverage · Live Settlement Engine
+          </footer>
+        </div>
+      `;
+    }
+
+    function setAuthMode(mode) {
+      appState.authMode = mode;
+      render();
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      try {
+        const data = await apiFetch('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password })
+        });
+        appState.token = data.token;
+        localStorage.setItem(TOKEN_KEY, data.token);
+        appState.activeTab = 'overview';
+        appState.adminTab = 'overview';
+        cardDetailsRevealed = false;
+        revealedCardData = null;
+        await refreshSession();
+        showToast(`Signed in as ${appState.user.name}`, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const countryCode = document.getElementById('reg-country').value;
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const pin = document.getElementById('reg-pin').value.trim();
+
+      try {
+        const data = await apiFetch('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({ name, countryCode, email, password, pin })
+        });
+        appState.token = data.token;
+        localStorage.setItem(TOKEN_KEY, data.token);
+        appState.activeTab = 'overview';
+        await refreshSession();
+        showToast(`Account created! Your unique receiving code is ${appState.user.accountCode}`, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function handlePublicExternalPayment(e) {
+      e.preventDefault();
+      const email = document.getElementById('pub-rec-email').value.trim();
+      const code = document.getElementById('pub-rec-code').value.trim().toUpperCase();
+      const senderName = document.getElementById('pub-sender-name').value.trim();
+      const amount = parseFloat(document.getElementById('pub-amount').value);
+      const method = document.getElementById('pub-method').value;
+      const note = document.getElementById('pub-note').value.trim();
+
+      try {
+        const data = await apiFetch('/api/public/pay', {
+          method: 'POST',
+          body: JSON.stringify({ email, code, senderName, amount, method, note })
+        });
+        showToast(data.message, 'success');
+        e.target.reset();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function logout(notify = true) {
+      appState.token = null;
+      appState.user = null;
+      cardDetailsRevealed = false;
+      revealedCardData = null;
+      localStorage.removeItem(TOKEN_KEY);
+      if (notify) showToast('Signed out.', 'info');
+      render();
+    }
+
+    /* =========================================================================
+       5. USER DASHBOARD & ALL SUB-VIEWS
+       ========================================================================= */
+    function renderUserShell(user) {
+      const tab = appState.activeTab;
+      const kycBadges = {
+        UNVERIFIED: `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">KYC Unverified</span>`,
+        PENDING: `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">KYC In Review</span>`,
+        VERIFIED: `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">✓ KYC Verified</span>`,
+        REJECTED: `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">KYC Rejected</span>`
+      };
+
+      const navItems = [
+        { id: 'overview', label: 'Overview', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
+        { id: 'receive', label: 'Receive Pay', icon: 'M12 4v16m8-8H4' },
+        { id: 'deposit', label: 'Crypto Deposit', icon: 'M13 10V3L4 14h7v7l9-11h-7z' },
+        { id: 'card', label: 'Virtual Visa', icon: 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z' },
+        { id: 'withdraw', label: 'Withdraw (195)', icon: 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z' },
+        { id: 'kyc', label: 'KYC Verify', icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z' }
+      ];
+
+      let contentHtml = '';
+      if (tab === 'overview') contentHtml = renderUserOverview(user);
+      else if (tab === 'receive') contentHtml = renderUserReceive(user);
+      else if (tab === 'deposit') contentHtml = renderUserDeposit(user);
+      else if (tab === 'card') contentHtml = renderUserCardTab(user);
+      else if (tab === 'withdraw') contentHtml = renderUserWithdrawTab(user);
+      else if (tab === 'kyc') contentHtml = renderUserKycTab(user);
+
+      return `
+        <div class="flex-1 flex flex-col lg:flex-row min-h-screen pb-20 lg:pb-0">
+          <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 glass-panel border-r border-slate-800/80 z-30">
+            <div class="p-6 flex items-center gap-3 border-b border-slate-800/80">
+              ${renderBrandLogo('w-9 h-9')}
+              <div>
+                <div class="font-display font-extrabold text-sm tracking-tight text-white">GLOBAL <span class="text-emerald-400">LINKBANK</span></div>
+                <div class="text-[10px] font-mono text-slate-400">${user.accountCode}</div>
+              </div>
+            </div>
+
+            <nav class="flex-1 p-4 space-y-1.5">
+              ${navItems.map(item => `
+                <button onclick="setUserTab('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition ${tab === item.id ? 'bg-gradient-to-r from-emerald-500/20 to-cyan-500/15 text-emerald-300 border border-emerald-500/30' : 'text-slate-400 hover:text-white hover:bg-white/5'}">
+                  <svg class="w-5 h-5 shrink-0 ${tab === item.id ? 'text-emerald-400' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="${item.icon}"/></svg>
+                  <span>${item.label}</span>
+                  ${item.id === 'card' && user.card.status === 'LOCKED' ? '<span class="ml-auto w-2 h-2 rounded-full bg-amber-400"></span>' : ''}
+                </button>
+              `).join('')}
+            </nav>
+
+            <div class="p-4 border-t border-slate-800/80 space-y-2">
+              <button onclick="logout()" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white text-xs font-medium transition">
+                Sign Out
+              </button>
+            </div>
+          </aside>
+
+          <div class="flex-1 lg:pl-64 flex flex-col">
+            <header class="sticky top-0 z-20 glass-panel border-b border-slate-800/80 px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="lg:hidden">${renderBrandLogo('w-8 h-8')}</div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h2 class="font-display font-bold text-sm sm:text-base text-white">${user.name}</h2>
+                    ${kycBadges[user.kycStatus]}
+                  </div>
+                  <div class="flex items-center gap-2 mt-0.5">
+                    <span class="text-[11px] text-slate-400">Receiving Code:</span>
+                    <button onclick="copyText('${user.accountCode}', 'Account Code ${user.accountCode} copied!')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 font-mono text-[11px] font-semibold text-emerald-300 transition">
+                      ${user.accountCode} <span>📋</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button onclick="refreshSession()" title="Refresh" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">↻</button>
+                <button onclick="logout()" class="lg:hidden px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs">Exit</button>
+                <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs">
+                  <span class="text-slate-400">Wallet:</span>
+                  <span class="font-mono font-bold text-emerald-400 tabular-nums">${formatUSD(user.balanceUSD)}</span>
+                </div>
+              </div>
+            </header>
+
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6 fade-in">
+              ${contentHtml}
+            </main>
+          </div>
+
+          <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 glass-panel border-t border-slate-800 grid grid-cols-6 py-1.5 px-1">
+            ${navItems.map(item => `
+              <button onclick="setUserTab('${item.id}')" class="flex flex-col items-center justify-center py-1 rounded-lg transition ${tab === item.id ? 'text-emerald-400' : 'text-slate-400'}">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="${item.icon}"/></svg>
+                <span class="text-[10px] font-medium truncate max-w-[56px]">${item.label.split(' ')[0]}</span>
+              </button>
+            `).join('')}
+          </nav>
+        </div>
+      `;
+    }
+
+    function setUserTab(tabId) {
+      appState.activeTab = tabId;
+      render();
+    }
+
+    function renderUserOverview(user) {
+      const pendingDeposits = appState.deposits.filter(d => d.status === 'PENDING');
+      const pendingSum = pendingDeposits.reduce((acc, d) => acc + d.amountUSD, 0);
+      const userLedger = appState.ledger;
+
+      return `
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-7 relative overflow-hidden flex flex-col justify-between border-emerald-500/20">
+            <div class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Available USD Wallet Balance</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-[11px] font-semibold">● Multi-Rail Active</span>
+              </div>
+              <div class="font-display font-extrabold text-4xl sm:text-5xl text-white tabular-nums mt-3 tracking-tight">
+                ${formatUSD(user.balanceUSD)}
+              </div>
+              <div class="flex flex-wrap items-center gap-4 mt-3 text-xs text-slate-400">
+                <span>Pending Crypto Deposits: <strong class="text-amber-300 font-mono">${formatUSD(pendingSum)}</strong></span>
+                <span>·</span>
+                <span>Virtual Card Balance: <strong class="text-cyan-300 font-mono">${formatUSD(user.card.balanceUSD)}</strong></span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-7">
+              <button onclick="setUserTab('receive')" class="py-3 px-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shadow-lg shadow-emerald-500/20">
+                + Receive Pay
+              </button>
+              <button onclick="setUserTab('deposit')" class="py-3 px-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-xs transition">
+                ⚡ Crypto Deposit
+              </button>
+              <button onclick="setUserTab('withdraw')" class="py-3 px-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-xs transition">
+                ↗ Withdraw (195)
+              </button>
+              <button onclick="setUserTab('card')" class="py-3 px-3 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 font-semibold text-xs transition">
+                💳 Visa Card
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            ${renderVirtualCardVisual(user, true)}
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-cyan-500/25 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="text-xs font-semibold uppercase tracking-wider text-cyan-300">Receive Remote Work & Global Client Payments</div>
+            <p class="text-xs text-slate-300">Share both your <strong class="text-white">Email</strong> and <strong class="text-emerald-300">Unique Account Code</strong> with clients, employers, or peers.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="copyText('${user.email}', 'Email copied!')" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-mono text-slate-200 transition">
+              ${user.email} 📋
+            </button>
+            <button onclick="copyText('${user.accountCode}', 'Unique Account Code copied!')" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-mono font-bold text-emerald-300 transition">
+              ${user.accountCode} 📋
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-display font-bold text-base sm:text-lg text-white">Recent Account Activity</h3>
+            <span class="text-xs text-slate-400">${userLedger.length} records</span>
+          </div>
+          ${userLedger.length === 0 ? `
+            <div class="text-center py-10 text-slate-400 text-sm">
+              No completed transactions yet. Deposit crypto or receive a payment to get started.
+            </div>
+          ` : `
+            <div class="divide-y divide-slate-800/80">
+              ${userLedger.map(tx => `
+                <div class="py-3.5 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${tx.direction === 'CREDIT' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25' : 'bg-rose-500/15 text-rose-400 border border-rose-500/25'}">
+                      ${tx.direction === 'CREDIT' ? '↓' : '↑'}
+                    </div>
+                    <div class="min-w-0">
+                      <div class="text-sm font-semibold text-white truncate">${tx.title}</div>
+                      <div class="text-xs text-slate-400 truncate">${tx.subtitle} · ${formatDate(tx.createdAt)}</div>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="font-mono font-bold text-sm tabular-nums ${tx.direction === 'CREDIT' ? 'text-emerald-400' : 'text-slate-200'}">
+                      ${tx.direction === 'CREDIT' ? '+' : '-'}${formatUSD(tx.amountUSD)}
+                    </div>
+                    <span class="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full ${tx.status === 'COMPLETED' ? 'bg-emerald-500/10 text-emerald-300' : tx.status === 'PENDING' ? 'bg-amber-500/15 text-amber-300' : 'bg-rose-500/15 text-rose-300'}">${tx.status}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderUserReceive(user) {
+      const shareBundle = `GLOBAL LINKBANK Payment Details\\nRecipient Name: ${user.name}\\nAccount Email: ${user.email}\\nUnique Account Code: ${user.accountCode}\\nPayment Portal: Pay via Global LinkBank ("Pay a User")`;
+      return `
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 glass-panel rounded-3xl p-6 space-y-5 border-emerald-500/25">
+            <div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold">Global Payment Credentials</span>
+              <h3 class="font-display font-bold text-xl text-white mt-2">Receive Payments Worldwide</h3>
+              <p class="text-xs text-slate-400 mt-1">Provide these details to remote work platforms, international clients, or peers sending money to your Global LinkBank wallet.</p>
+            </div>
+
+            <div class="space-y-3">
+              <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10px] uppercase tracking-wider text-slate-400">Beneficiary Name</div>
+                  <div class="font-semibold text-sm text-white mt-0.5">${user.name}</div>
+                </div>
+                <button onclick="copyText('${user.name}', 'Name copied!')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">Copy</button>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10px] uppercase tracking-wider text-slate-400">Registered Account Email</div>
+                  <div class="font-mono font-semibold text-sm text-cyan-300 mt-0.5">${user.email}</div>
+                </div>
+                <button onclick="copyText('${user.email}', 'Email copied!')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">Copy</button>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10px] uppercase tracking-wider text-emerald-300">Unique Account Address Code</div>
+                  <div class="font-mono font-extrabold text-lg text-emerald-300 mt-0.5">${user.accountCode}</div>
+                </div>
+                <button onclick="copyText('${user.accountCode}', 'Account Code copied!')" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">Copy Code</button>
+              </div>
+            </div>
+
+            <button onclick="copyText('${shareBundle}', 'Full payment instructions copied!')" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-xs transition">
+              📋 Copy Full Payment Instructions for Client / Employer
+            </button>
+          </div>
+
+          <div class="lg:col-span-6 glass-panel rounded-3xl p-6 space-y-4">
+            <div>
+              <h3 class="font-display font-bold text-xl text-white">Send to Another LinkBank User</h3>
+              <p class="text-xs text-slate-400 mt-1">Zero-fee instant transfer using the recipient's Email + Unique Account Code.</p>
+            </div>
+            <form onsubmit="handleInternalP2P(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Recipient Email</label>
+                <input type="email" id="p2p-email" required placeholder="recipient@domain.com"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 text-sm text-white outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Recipient Unique Account Code</label>
+                <input type="text" id="p2p-code" required placeholder="GLB-XXXXXX"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 font-mono uppercase text-sm text-white outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Amount (USD) — Available: ${formatUSD(user.balanceUSD)}</label>
+                <input type="number" id="p2p-amount" required min="1" max="${user.balanceUSD}" step="0.01" placeholder="50.00"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 font-mono text-sm text-white outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Reference Note</label>
+                <input type="text" id="p2p-note" placeholder="Project split / Invoice payment"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 text-sm text-white outline-none" />
+              </div>
+              <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-display font-bold text-sm transition shadow-lg shadow-emerald-500/20">
+                Authorize & Send Transfer (PIN Required)
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleInternalP2P(e) {
+      e.preventDefault();
+      const email = document.getElementById('p2p-email').value.trim();
+      const code = document.getElementById('p2p-code').value.trim().toUpperCase();
+      const amount = parseFloat(document.getElementById('p2p-amount').value);
+      const note = document.getElementById('p2p-note').value.trim();
+
+      requireTransactionPin(`Confirm sending ${formatUSD(amount)} to ${code}`, async (pin) => {
+        try {
+          const data = await apiFetch('/api/transfers/p2p', {
+            method: 'POST',
+            body: JSON.stringify({ email, code, amount, note, pin })
+          });
+          await refreshSession();
+          showToast(data.message, 'success');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    }
+
+    function renderUserDeposit(user) {
+      const walletInfo = appState.cryptoWallets[selectedDepositAsset] || { network: '', address: '' };
+      const userDeposits = appState.deposits;
+
+      return `
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 glass-panel rounded-3xl p-6 space-y-5">
+            <div>
+              <h3 class="font-display font-bold text-xl text-white">Deposit Funds via Crypto</h3>
+              <p class="text-xs text-slate-400 mt-1">Select BTC, USDT, or WLD, send to the official Global LinkBank address below, and submit your TXID for Admin confirmation.</p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${Object.entries(appState.cryptoWallets).map(([key, info]) => `
+                <button type="button" onclick="selectDepositAsset('${key}')" class="p-3 rounded-2xl border text-left transition ${selectedDepositAsset === key ? 'bg-emerald-500/15 border-emerald-400 text-white' : 'bg-slate-950/80 border-slate-800 text-slate-400 hover:border-slate-700'}">
+                  <div class="font-display font-bold text-xs">${key.replace('_', ' ')}</div>
+                  <div class="text-[10px] opacity-75 truncate mt-0.5">${info.network}</div>
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-950/90 border border-cyan-500/25 grid sm:grid-cols-12 gap-4 items-center">
+              <div class="sm:col-span-4">
+                ${renderCryptoQrSvg(walletInfo.address)}
+              </div>
+              <div class="sm:col-span-8 space-y-2.5">
+                <div class="text-xs font-semibold text-cyan-300">${walletInfo.network}</div>
+                <div class="text-[11px] text-slate-400">Official Deposit Wallet Address:</div>
+                <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 font-mono text-xs text-emerald-300 break-all">
+                  ${walletInfo.address}
+                </div>
+                <button type="button" onclick="copyText('${walletInfo.address}', 'Wallet address copied!')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition">
+                  📋 Copy Wallet Address
+                </button>
+              </div>
+            </div>
+
+            <form onsubmit="handleDepositSubmit(event)" class="space-y-3.5">
+              <div class="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-300 mb-1">Amount Sent (USD Equivalent) *</label>
+                  <input type="number" id="dep-amount" required min="10" step="0.01" placeholder="100.00"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 font-mono text-sm text-white outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-300 mb-1">Deposit Purpose</label>
+                  <select id="dep-purpose" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-sm text-white outline-none">
+                    <option value="Wallet Top-up">Main USD Wallet Top-up</option>
+                    <option value="Virtual Visa Activation ($50)">Global LINKBANK Visa Activation ($50)</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Blockchain Transaction Hash (TXID) *</label>
+                <input type="text" id="dep-txid" required placeholder="Paste transaction hash / TXID..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 font-mono text-xs text-white outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Payment Screenshot (Optional)</label>
+                <input type="file" id="dep-proof-file" accept="image/*"
+                  class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-emerald-300 hover:file:bg-slate-700" />
+              </div>
+              <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-display font-bold text-sm transition shadow-lg shadow-emerald-500/20">
+                Submit Deposit for Admin Confirmation
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-5 glass-panel rounded-3xl p-6 space-y-4">
+            <h3 class="font-display font-bold text-lg text-white">Your Deposit Requests</h3>
+            ${userDeposits.length === 0 ? `
+              <p class="text-xs text-slate-400 py-8 text-center">No crypto deposits submitted yet.</p>
+            ` : `
+              <div class="space-y-3">
+                ${userDeposits.map(d => `
+                  <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                      <span class="font-bold text-xs text-white">${d.network}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${d.status === 'APPROVED' ? 'bg-emerald-500/15 text-emerald-300' : d.status === 'PENDING' ? 'bg-amber-500/15 text-amber-300' : 'bg-rose-500/15 text-rose-300'}">${d.status}</span>
+                    </div>
+                    <div class="font-mono font-bold text-base text-emerald-400">${formatUSD(d.amountUSD)}</div>
+                    <div class="text-[11px] text-slate-400 truncate">TXID: <span class="font-mono text-slate-300">${d.txid}</span></div>
+                    ${d.note ? `<div class="text-[11px] text-rose-300">Admin Note: ${d.note}</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectDepositAsset(assetKey) {
+      selectedDepositAsset = assetKey;
+      render();
+    }
+
+    async function handleDepositSubmit(e) {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById('dep-amount').value);
+      const purpose = document.getElementById('dep-purpose').value;
+      const txid = document.getElementById('dep-txid').value.trim();
+      const fileInput = document.getElementById('dep-proof-file');
+
+      let proofImg = null;
+      if (fileInput.files && fileInput.files[0]) {
+        proofImg = await readFileAsDataUrl(fileInput.files[0]);
+      }
+
+      try {
+        const data = await apiFetch('/api/deposits', {
+          method: 'POST',
+          body: JSON.stringify({ asset: selectedDepositAsset, amount, purpose, txid, proofImg })
+        });
+        await refreshSession();
+        showToast(data.message, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function renderVirtualCardVisual(user, compact = false) {
+      const card = user.card;
+      if (card.status === 'LOCKED') {
+        return `
+          <div class="visa-card-locked rounded-3xl p-6 flex flex-col justify-between h-full relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <span class="font-display font-bold text-xs tracking-widest text-slate-400 uppercase">GLOBAL LINKBANK VISA</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-bold uppercase">Locked</span>
+            </div>
+            <div class="my-5 text-center space-y-2">
+              <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-300 text-xl">🔒</div>
+              <div class="font-display font-bold text-base text-white">Virtual Visa Card Inactive</div>
+              <p class="text-xs text-slate-400 max-w-xs mx-auto">Activate with a <strong class="text-amber-300">$50.00 deposit</strong>. Usable worldwide once approved in the Admin Dashboard.</p>
+            </div>
+            <button onclick="${compact ? `setUserTab('card')` : `activateCardFromWallet()`}" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-display font-bold text-xs transition shadow-lg">
+              ${compact ? 'Open Card Activation →' : 'Activate Card ($50.00 from Wallet)'}
+            </button>
+          </div>
+        `;
+      }
+
+      if (card.status === 'PENDING_ACTIVATION') {
+        return `
+          <div class="visa-card-locked rounded-3xl p-6 flex flex-col justify-between h-full border-amber-400/50">
+            <div class="flex items-center justify-between">
+              <span class="font-display font-bold text-xs tracking-widest text-amber-300 uppercase">GLOBAL LINKBANK VISA</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase animate-pulse">Pending Admin</span>
+            </div>
+            <div class="my-6 text-center space-y-2">
+              <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-300 text-xl">⏳</div>
+              <div class="font-display font-bold text-base text-white">$50 Activation Under Review</div>
+              <p class="text-xs text-slate-400 max-w-xs mx-auto">Your $50 activation deposit is queued. Once Admin activates your account, your Visa card details will generate automatically.</p>
+            </div>
+            <div class="text-center text-[11px] text-amber-300/90 font-mono">Card Balance Reserved: $50.00</div>
+          </div>
+        `;
+      }
+
+      const panToShow = (cardDetailsRevealed && revealedCardData) ? revealedCardData.pan : (card.pan ? card.pan.slice(0, 4) + ' •••• •••• ' + card.pan.slice(-4) : '4532 •••• •••• ••••');
+      const cvvToShow = (cardDetailsRevealed && revealedCardData) ? revealedCardData.cvv : '•••';
+
+      return `
+        <div class="visa-card-bg rounded-3xl p-6 flex flex-col justify-between h-full relative overflow-hidden ${card.frozen ? 'opacity-70 grayscale' : ''}">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full ${card.frozen ? 'bg-rose-400' : 'bg-emerald-400'}"></span>
+              <span class="font-display font-bold text-xs tracking-widest text-cyan-200 uppercase">GLOBAL LINKBANK</span>
+            </div>
+            <span class="font-display font-extrabold italic text-xl text-white">VISA</span>
+          </div>
+
+          <div class="my-5">
+            <div class="text-[10px] uppercase tracking-wider text-cyan-300/80 mb-1">Card Available Balance</div>
+            <div class="font-display font-extrabold text-2xl text-white tabular-nums">${formatUSD(card.balanceUSD)}</div>
+            <div class="font-mono text-base sm:text-lg tracking-[0.18em] text-white mt-3">${panToShow}</div>
+          </div>
+
+          <div class="flex items-end justify-between text-xs">
+            <div>
+              <div class="text-[9px] uppercase text-slate-400">Cardholder</div>
+              <div class="font-semibold text-slate-100 uppercase tracking-wide">${user.name}</div>
+            </div>
+            <div class="flex items-center gap-4">
+              <div>
+                <div class="text-[9px] uppercase text-slate-400">Expires</div>
+                <div class="font-mono font-semibold text-slate-100">${card.expiry || '12/29'}</div>
+              </div>
+              <div>
+                <div class="text-[9px] uppercase text-slate-400">CVV</div>
+                <div class="font-mono font-semibold text-emerald-300">${cvvToShow}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderUserCardTab(user) {
+      const card = user.card;
+      return `
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 space-y-4">
+            ${renderVirtualCardVisual(user, false)}
+
+            ${card.status === 'ACTIVE' ? `
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="toggleRevealCardDetails()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition">
+                  ${cardDetailsRevealed ? '🙈 Hide PAN & CVV' : '👁️ Reveal PAN & CVV (PIN)'}
+                </button>
+                <button onclick="toggleFreezeCard()" class="py-2.5 px-3 rounded-xl ${card.frozen ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-rose-500/15 border-rose-500/30 text-rose-300'} border text-xs font-semibold transition">
+                  ${card.frozen ? '❄️ Unfreeze Card' : '❄️ Freeze Card'}
+                </button>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="lg:col-span-7 glass-panel rounded-3xl p-6 space-y-5">
+            ${card.status === 'LOCKED' ? `
+              <div>
+                <span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 text-[11px] font-semibold">$50 Activation Requirement</span>
+                <h3 class="font-display font-bold text-xl text-white mt-2">Activate Your Global LINKBANK Virtual Visa</h3>
+                <p class="text-xs text-slate-400 mt-1">To issue your dedicated USD Virtual Visa Card for global online subscriptions, ads, and international checkout, fund a <strong>$50.00 activation deposit</strong>. Once confirmed by Admin, your card becomes active with $50.00 ready to spend.</p>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <div class="p-4 rounded-2xl bg-slate-950/90 border border-emerald-500/30 space-y-2">
+                  <div class="font-bold text-sm text-white">Option 1: Pay from Wallet</div>
+                  <p class="text-xs text-slate-400">Deduct $50.00 directly from your available USD balance (${formatUSD(user.balanceUSD)}).</p>
+                  <button onclick="activateCardFromWallet()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+                    Deduct $50 & Request Activation
+                  </button>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-950/90 border border-cyan-500/30 space-y-2">
+                  <div class="font-bold text-sm text-white">Option 2: Deposit $50 Crypto</div>
+                  <p class="text-xs text-slate-400">Send $50 in BTC, USDT, or WLD if your wallet balance is below $50.</p>
+                  <button onclick="setUserTab('deposit')" class="w-full py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 font-bold text-xs transition">
+                    Go to Crypto Deposit →
+                  </button>
+                </div>
+              </div>
+            ` : card.status === 'PENDING_ACTIVATION' ? `
+              <div class="py-6 text-center space-y-3">
+                <div class="text-3xl">⏳</div>
+                <h3 class="font-display font-bold text-lg text-white">Activation Request Sent to Admin Desk</h3>
+                <p class="text-xs text-slate-400 max-w-md mx-auto">Your $50.00 activation deposit is recorded. Once Admin approves your activation, your live Visa credentials will appear here.</p>
+              </div>
+            ` : `
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                <div>
+                  <h3 class="font-display font-bold text-lg text-white">Card Top-Up & Billing Details</h3>
+                  <p class="text-xs text-slate-400">Billing Address: 1209 Orange St, Wilmington, DE 19801, United States</p>
+                </div>
+                <form onsubmit="handleCardTopup(event)" class="flex items-center gap-2">
+                  <input type="number" id="card-topup-amt" min="5" max="${user.balanceUSD}" step="0.01" required placeholder="USD"
+                    class="w-24 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 font-mono text-xs text-white outline-none" />
+                  <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">+ Top Up Card</button>
+                </form>
+              </div>
+
+              <div>
+                <h4 class="font-display font-bold text-sm text-white mb-3">Virtual Visa Card Transactions</h4>
+                ${card.transactions.length === 0 ? `
+                  <p class="text-xs text-slate-400 py-6 text-center bg-slate-950/50 rounded-2xl border border-slate-800/80">
+                    No card charges yet.
+                  </p>
+                ` : `
+                  <div class="divide-y divide-slate-800">
+                    ${card.transactions.map(ctx => `
+                      <div class="py-3 flex items-center justify-between text-xs">
+                        <div>
+                          <div class="font-semibold text-white">${ctx.merchant}</div>
+                          <div class="text-slate-400">${formatDate(ctx.createdAt)} · ${ctx.status}</div>
+                        </div>
+                        <div class="font-mono font-bold ${ctx.type === 'CREDIT' ? 'text-emerald-400' : 'text-slate-200'}">
+                          ${ctx.type === 'CREDIT' ? '+' : '-'}${formatUSD(ctx.amountUSD)}
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function activateCardFromWallet() {
+      const user = appState.user;
+      if (user.balanceUSD < 50) {
+        showToast('Insufficient wallet balance ($50.00 required). Please deposit crypto first.', 'error');
+        return;
+      }
+      requireTransactionPin('Authorize $50.00 Global LINKBANK Visa Activation', async (pin) => {
+        try {
+          const data = await apiFetch('/api/card/activate', {
+            method: 'POST',
+            body: JSON.stringify({ pin })
+          });
+          await refreshSession();
+          showToast(data.message, 'success');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    }
+
+    function toggleRevealCardDetails() {
+      if (cardDetailsRevealed) {
+        cardDetailsRevealed = false;
+        revealedCardData = null;
+        render();
+        return;
+      }
+      requireTransactionPin('Reveal sensitive Virtual Visa PAN & CVV', async (pin) => {
+        try {
+          const data = await apiFetch('/api/card/reveal', {
+            method: 'POST',
+            body: JSON.stringify({ pin })
+          });
+          revealedCardData = data;
+          cardDetailsRevealed = true;
+          render();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    }
+
+    async function toggleFreezeCard() {
+      try {
+        const data = await apiFetch('/api/card/freeze', { method: 'POST' });
+        await refreshSession();
+        showToast(data.message, 'info');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function handleCardTopup(e) {
+      e.preventDefault();
+      const amt = parseFloat(document.getElementById('card-topup-amt').value);
+      requireTransactionPin(`Top up Virtual Visa with ${formatUSD(amt)}`, async (pin) => {
+        try {
+          const data = await apiFetch('/api/card/topup', {
+            method: 'POST',
+            body: JSON.stringify({ amount: amt, pin })
+          });
+          await refreshSession();
+          showToast(data.message, 'success');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    }
+
+    function renderUserWithdrawTab(user) {
+      const selectedCountry = COUNTRIES_195.find(c => c.code === withdrawCountryCode) || COUNTRIES_195[0];
+      const userWithdrawals = appState.withdrawals;
+      const amtNum = parseFloat(withdrawAmountInput) || 0;
+      const estimatedLocal = (amtNum * selectedCountry.rate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      return `
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 glass-panel rounded-3xl p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display font-bold text-xl text-white">Global Withdrawal Desk</h3>
+                <p class="text-xs text-slate-400">Cash out to local Mobile Money/Banks in <strong class="text-emerald-300">all 195 countries</strong> or via <strong class="text-cyan-300">Crypto</strong>.</p>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] text-slate-400 uppercase">Available</div>
+                <div class="font-mono font-bold text-sm text-emerald-400">${formatUSD(user.balanceUSD)}</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-950/90 border border-slate-800">
+              <button type="button" onclick="setWithdrawMode('FIAT')" class="py-2.5 rounded-xl text-xs font-bold transition ${withdrawMode === 'FIAT' ? 'bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950' : 'text-slate-400 hover:text-white'}">
+                🌍 Local Bank / Mobile Money (195 Countries)
+              </button>
+              <button type="button" onclick="setWithdrawMode('CRYPTO')" class="py-2.5 rounded-xl text-xs font-bold transition ${withdrawMode === 'CRYPTO' ? 'bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950' : 'text-slate-400 hover:text-white'}">
+                ₿ Crypto Payout (BTC / USDT / WLD)
+              </button>
+            </div>
+
+            <form onsubmit="handleWithdrawalSubmit(event)" class="space-y-4">
+              ${withdrawMode === 'FIAT' ? `
+                <div>
+                  <label class="block text-xs font-medium text-slate-300 mb-1.5">Destination Country (All 195 Countries Supported)</label>
+                  <select id="wd-country" onchange="changeWithdrawCountry(this.value)" class="w-full px-3.5 py-3 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 text-sm text-white outline-none">
+                    ${COUNTRIES_195.map(c => `<option value="${c.code}" ${c.code === withdrawCountryCode ? 'selected' : ''}>${c.name} (${c.currency})</option>`).join('')}
+                  </select>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-cyan-300">Payout Details for ${selectedCountry.name}</span>
+                    <span class="text-[11px] font-mono text-slate-400">1 USD ≈ ${selectedCountry.rate} ${selectedCountry.currency}</span>
+                  </div>
+                  ${renderDynamicCountryFields(selectedCountry)}
+                </div>
+              ` : `
+                <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+                  <div class="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs font-medium text-slate-300 mb-1">Select Crypto Asset *</label>
+                      <select id="wd-crypto-asset" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none">
+                        <option value="USDT (TRC20)">USDT — TRON (TRC20)</option>
+                        <option value="USDT (ERC20)">USDT — Ethereum (ERC20)</option>
+                        <option value="USDT (BEP20)">USDT — BNB Smart Chain (BEP20)</option>
+                        <option value="BTC (Bitcoin Mainnet)">BTC — Bitcoin Network</option>
+                        <option value="WLD (World Chain / Optimism)">WLD — Worldcoin Network</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-slate-300 mb-1">Recipient Wallet Label</label>
+                      <input type="text" id="wd-crypto-label" placeholder="e.g. My External Wallet"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Destination Wallet Address *</label>
+                    <input type="text" id="wd-crypto-address" required placeholder="Enter exact destination wallet address..."
+                      class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-400 font-mono text-xs text-emerald-300 outline-none" />
+                  </div>
+                </div>
+              `}
+
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Withdrawal Amount (USD) *</label>
+                <input type="number" id="wd-amount" required min="5" max="${user.balanceUSD}" step="0.01" value="${withdrawAmountInput}"
+                  oninput="updateWithdrawEstimate(this.value)" placeholder="50.00"
+                  class="w-full px-3.5 py-3 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 font-mono text-base font-bold text-white outline-none" />
+                ${withdrawMode === 'FIAT' ? `
+                  <div class="flex items-center justify-between text-xs mt-1.5 px-1">
+                    <span class="text-slate-400">Estimated Payout in ${selectedCountry.currency}:</span>
+                    <span id="wd-local-preview" class="font-mono font-bold text-emerald-400">${estimatedLocal} ${selectedCountry.currency}</span>
+                  </div>
+                ` : ''}
+              </div>
+
+              <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-display font-bold text-sm transition shadow-lg shadow-emerald-500/20">
+                Submit Withdrawal Request (PIN Required)
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-5 glass-panel rounded-3xl p-6 space-y-4">
+            <h3 class="font-display font-bold text-lg text-white">Withdrawal Requests</h3>
+            ${userWithdrawals.length === 0 ? `
+              <p class="text-xs text-slate-400 py-8 text-center">No withdrawals requested yet.</p>
+            ` : `
+              <div class="space-y-3">
+                ${userWithdrawals.map(w => `
+                  <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                      <span class="font-bold text-xs text-white">${w.methodType === 'CRYPTO' ? 'Crypto Payout' : w.countryName}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${w.status === 'PAID' ? 'bg-emerald-500/15 text-emerald-300' : w.status === 'PENDING' ? 'bg-amber-500/15 text-amber-300' : 'bg-rose-500/15 text-rose-300'}">${w.status}</span>
+                    </div>
+                    <div class="font-mono font-bold text-base text-white">${formatUSD(w.amountUSD)} <span class="text-xs text-emerald-400 font-normal">(${w.estimatedLocal})</span></div>
+                    <div class="text-[11px] text-slate-400">${Object.entries(w.payoutDetails).map(([k, v]) => `${k}: <span class="text-slate-200">${v}</span>`).join(' · ')}</div>
+                    ${w.adminRef ? `<div class="text-[11px] text-emerald-300 font-mono">Admin Ref: ${w.adminRef}</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDynamicCountryFields(country) {
+      if (country.rail === 'MOBILE_BANK') {
+        const opts = (country.networks || ['Mobile Money', 'Local Bank']).map(n => `<option value="${n}">${n}</option>`).join('');
+        return `
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Mobile Money Network / Bank *</label>
+              <select id="f-network" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none">${opts}</select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Phone Number (with Code) or Account No. *</label>
+              <input type="text" id="f-account" required placeholder="e.g. +254712345678"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 font-mono text-xs text-white outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Registered Recipient Full Name *</label>
+            <input type="text" id="f-holder" required placeholder="Full legal name registered on wallet/account"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none" />
+          </div>
+        `;
+      }
+      if (country.rail === 'NUBAN_BANK') {
+        const opts = (country.banks || ['Local Bank']).map(b => `<option value="${b}">${b}</option>`).join('');
+        return `
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Bank / Instant Wallet *</label>
+              <select id="f-network" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none">${opts}</select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Account Number / NUBAN / UPI / PIX *</label>
+              <input type="text" id="f-account" required placeholder="Account number or Wallet ID"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 font-mono text-xs text-white outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Account Holder Name *</label>
+            <input type="text" id="f-holder" required placeholder="Exact bank account name"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none" />
+          </div>
+        `;
+      }
+      if (country.rail === 'SEPA_IBAN') {
+        return `
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">IBAN *</label>
+              <input type="text" id="f-account" required placeholder="IBAN"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 font-mono uppercase text-xs text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">BIC / SWIFT Code *</label>
+              <input type="text" id="f-swift" required placeholder="BIC / SWIFT"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 font-mono uppercase text-xs text-white outline-none" />
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Bank Name *</label>
+              <input type="text" id="f-network" required placeholder="Bank name"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Beneficiary Full Name *</label>
+              <input type="text" id="f-holder" required placeholder="Account holder name"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none" />
+            </div>
+          </div>
+        `;
+      }
+      if (country.rail === 'DOMESTIC_ROUTING') {
+        return `
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">${country.routingLabel || 'Routing / Sort Code'} *</label>
+              <input type="text" id="f-swift" required placeholder="Enter routing/sort code"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 font-mono text-xs text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Account Number *</label>
+              <input type="text" id="f-account" required placeholder="Enter account number"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 font-mono text-xs text-white outline-none" />
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Bank Name *</label>
+              <input type="text" id="f-network" required placeholder="Bank name"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Account Holder Name *</label>
+              <input type="text" id="f-holder" required placeholder="Full legal name"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none" />
+            </div>
+          </div>
+        `;
+      }
+      const presetOptions = country.networks
+        ? `<div class="mb-2">
+            <label class="block text-xs text-slate-300 mb-1">Local Bank / App Preset</label>
+            <select id="f-network" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none">
+              ${country.networks.map(n => `<option value="${n}">${n}</option>`).join('')}
+            </select>
+           </div>`
+        : `<div class="mb-2">
+            <label class="block text-xs text-slate-300 mb-1">Bank / Remittance Provider Name *</label>
+            <input type="text" id="f-network" required placeholder="Bank or local transfer provider"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none" />
+           </div>`;
+
+      return `
+        ${presetOptions}
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Account Number / IBAN / App ID *</label>
+            <input type="text" id="f-account" required placeholder="Account number or local handle"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 font-mono text-xs text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">SWIFT / BIC or Branch Code</label>
+            <input type="text" id="f-swift" placeholder="Optional if local app"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 font-mono text-xs text-white outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Recipient Full Name & Payout Instructions *</label>
+          <input type="text" id="f-holder" required placeholder="Full name + any special branch/agent notes"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none" />
+        </div>
+      `;
+    }
+
+    function setWithdrawMode(m) {
+      withdrawMode = m;
+      render();
+    }
+
+    function changeWithdrawCountry(code) {
+      withdrawCountryCode = code;
+      render();
+    }
+
+    function updateWithdrawEstimate(val) {
+      withdrawAmountInput = val;
+      const selectedCountry = COUNTRIES_195.find(c => c.code === withdrawCountryCode) || COUNTRIES_195[0];
+      const num = parseFloat(val) || 0;
+      const el = document.getElementById('wd-local-preview');
+      if (el) {
+        el.textContent = `${(num * selectedCountry.rate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${selectedCountry.currency}`;
+      }
+    }
+
+    function handleWithdrawalSubmit(e) {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById('wd-amount').value);
+
+      let payoutDetails = {};
+      let countryName = 'Crypto Network';
+      let localCurrency = 'CRYPTO';
+      let estimatedLocal = '';
+
+      if (withdrawMode === 'CRYPTO') {
+        const asset = document.getElementById('wd-crypto-asset').value;
+        const label = document.getElementById('wd-crypto-label').value.trim() || 'External Wallet';
+        const addr = document.getElementById('wd-crypto-address').value.trim();
+        payoutDetails = {
+          'Payout Rail': 'Cryptocurrency Transfer',
+          'Asset & Network': asset,
+          'Destination Address': addr,
+          'Wallet Label': label
+        };
+        estimatedLocal = `${formatUSD(amount)} in ${asset.split(' ')[0]}`;
+      } else {
+        const c = COUNTRIES_195.find(x => x.code === withdrawCountryCode) || COUNTRIES_195[0];
+        countryName = c.name;
+        localCurrency = c.currency;
+        estimatedLocal = `${(amount * c.rate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${c.currency}`;
+        const network = document.getElementById('f-network')?.value || '';
+        const account = document.getElementById('f-account')?.value || '';
+        const holder = document.getElementById('f-holder')?.value || '';
+        const swift = document.getElementById('f-swift')?.value || '';
+        payoutDetails = {
+          'Country': `${c.name} (${c.currency})`,
+          'Bank / Network': network,
+          'Account / Phone / IBAN': account,
+          ...(swift ? { 'SWIFT / Routing / Code': swift } : {}),
+          'Recipient Name': holder
+        };
+      }
+
+      requireTransactionPin(`Confirm withdrawal of ${formatUSD(amount)}`, async (pin) => {
+        try {
+          const data = await apiFetch('/api/withdrawals', {
+            method: 'POST',
+            body: JSON.stringify({
+              methodType: withdrawMode,
+              countryCode: withdrawMode === 'CRYPTO' ? 'CRYPTO' : withdrawCountryCode,
+              countryName,
+              localCurrency,
+              estimatedLocal,
+              amount,
+              payoutDetails,
+              pin
+            })
+          });
+          withdrawAmountInput = '';
+          await refreshSession();
+          showToast(data.message, 'success');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    }
+
+    function renderUserKycTab(user) {
+      return `
+        <div class="max-w-3xl mx-auto glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+            <div>
+              <h3 class="font-display font-bold text-xl text-white">Identity & KYC Verification</h3>
+              <p class="text-xs text-slate-400 mt-1">Upload clear photos of your National ID / Passport (Front & Back) plus a Selfie holding your ID card.</p>
+            </div>
+            <div>
+              ${user.kycStatus === 'VERIFIED' ? `<span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">✓ Verified Account</span>` :
+                user.kycStatus === 'PENDING' ? `<span class="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">⏳ Under Admin Review</span>` :
+                user.kycStatus === 'REJECTED' ? `<span class="px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold">✕ Rejected — Resubmit</span>` :
+                `<span class="px-3 py-1 rounded-full bg-slate-800 text-slate-300 text-xs font-bold">Not Submitted</span>`}
+            </div>
+          </div>
+
+          ${user.kycNote ? `
+            <div class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200">
+              <strong>Admin Feedback:</strong> ${user.kycNote}
+            </div>
+          ` : ''}
+
+          ${user.kycDocs ? `
+            <div class="space-y-2">
+              <div class="text-xs font-semibold text-slate-300">Currently Submitted Documents:</div>
+              <div class="grid sm:grid-cols-3 gap-3">
+                <div class="p-2 rounded-2xl bg-slate-950 border border-slate-800">
+                  <img src="${user.kycDocs.idFront}" alt="ID Front" class="w-full h-32 object-cover rounded-xl mb-1.5"/>
+                  <div class="text-[11px] text-center text-slate-400">1. ID Card Front</div>
+                </div>
+                <div class="p-2 rounded-2xl bg-slate-950 border border-slate-800">
+                  <img src="${user.kycDocs.idBack}" alt="ID Back" class="w-full h-32 object-cover rounded-xl mb-1.5"/>
+                  <div class="text-[11px] text-center text-slate-400">2. ID Card Back</div>
+                </div>
+                <div class="p-2 rounded-2xl bg-slate-950 border border-slate-800">
+                  <img src="${user.kycDocs.selfieWithId}" alt="Selfie with ID" class="w-full h-32 object-cover rounded-xl mb-1.5"/>
+                  <div class="text-[11px] text-center text-slate-400">3. Selfie Holding ID</div>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          ${user.kycStatus !== 'VERIFIED' ? `
+            <form onsubmit="handleKycSubmit(event)" class="space-y-4">
+              <div class="grid sm:grid-cols-3 gap-4">
+                <div class="p-4 rounded-2xl bg-slate-950/90 border border-dashed border-slate-700 space-y-2">
+                  <div class="text-xs font-bold text-emerald-300">1. ID Card (Front) *</div>
+                  <p class="text-[11px] text-slate-400">Government National ID or Passport bio page.</p>
+                  <input type="file" id="kyc-front" accept="image/*" required
+                    class="w-full text-[11px] text-slate-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-800 file:text-white" />
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-950/90 border border-dashed border-slate-700 space-y-2">
+                  <div class="text-xs font-bold text-cyan-300">2. ID Card (Back) *</div>
+                  <p class="text-[11px] text-slate-400">Clear photo of the reverse side of your ID.</p>
+                  <input type="file" id="kyc-back" accept="image/*" required
+                    class="w-full text-[11px] text-slate-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-800 file:text-white" />
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-950/90 border border-dashed border-slate-700 space-y-2">
+                  <div class="text-xs font-bold text-amber-300">3. Holding ID Selfie *</div>
+                  <p class="text-[11px] text-slate-400">Selfie clearly showing your face holding the ID card.</p>
+                  <input type="file" id="kyc-selfie" accept="image/*" required
+                    class="w-full text-[11px] text-slate-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-800 file:text-white" />
+                </div>
+              </div>
+              <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-display font-bold text-sm transition shadow-lg shadow-emerald-500/20">
+                Upload & Submit KYC Documents to Admin
+              </button>
+            </form>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleKycSubmit(e) {
+      e.preventDefault();
+      const f1 = document.getElementById('kyc-front').files[0];
+      const f2 = document.getElementById('kyc-back').files[0];
+      const f3 = document.getElementById('kyc-selfie').files[0];
+      if (!f1 || !f2 || !f3) {
+        showToast('Please attach all 3 required KYC images.', 'error');
+        return;
+      }
+      try {
+        const [idFront, idBack, selfieWithId] = await Promise.all([
+          readFileAsDataUrl(f1),
+          readFileAsDataUrl(f2),
+          readFileAsDataUrl(f3)
+        ]);
+        const data = await apiFetch('/api/kyc', {
+          method: 'POST',
+          body: JSON.stringify({ idFront, idBack, selfieWithId })
+        });
+        await refreshSession();
+        showToast(data.message, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    /* =========================================================================
+       6. ADMIN CONTROL DASHBOARD
+       ========================================================================= */
+    function renderAdminShell() {
+      const tab = appState.adminTab;
+      const pendingDepCount = appState.deposits.filter(d => d.status === 'PENDING').length;
+      const pendingCardCount = appState.users.filter(u => u.card.status === 'PENDING_ACTIVATION').length;
+      const pendingWdCount = appState.withdrawals.filter(w => w.status === 'PENDING').length;
+      const pendingKycCount = appState.users.filter(u => u.kycStatus === 'PENDING').length;
+
+      const navItems = [
+        { id: 'overview', label: 'Control Overview', badge: 0 },
+        { id: 'deposits', label: 'Crypto Deposits', badge: pendingDepCount },
+        { id: 'cards', label: 'Visa Cards & Charges', badge: pendingCardCount },
+        { id: 'withdrawals', label: 'Global Payouts', badge: pendingWdCount },
+        { id: 'kyc', label: 'KYC Verification', badge: pendingKycCount },
+        { id: 'settings', label: 'Deposit Wallets', badge: 0 }
+      ];
+
+      let contentHtml = '';
+      if (tab === 'overview') contentHtml = renderAdminOverview(pendingDepCount, pendingCardCount, pendingWdCount, pendingKycCount);
+      else if (tab === 'deposits') contentHtml = renderAdminDeposits();
+      else if (tab === 'cards') contentHtml = renderAdminCards();
+      else if (tab === 'withdrawals') contentHtml = renderAdminWithdrawals();
+      else if (tab === 'kyc') contentHtml = renderAdminKyc();
+      else if (tab === 'settings') contentHtml = renderAdminSettings();
+
+      return `
+        <div class="flex-1 flex flex-col lg:flex-row min-h-screen pb-20 lg:pb-0">
+          <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 glass-panel border-r border-amber-500/20 z-30">
+            <div class="p-6 flex items-center gap-3 border-b border-slate-800">
+              ${renderBrandLogo('w-9 h-9')}
+              <div>
+                <div class="font-display font-extrabold text-sm text-white">ADMIN <span class="text-amber-400">DESK</span></div>
+                <div class="text-[10px] font-mono text-slate-400">GLOBAL LINKBANK OPS</div>
+              </div>
+            </div>
+
+            <nav class="flex-1 p-4 space-y-1.5">
+              ${navItems.map(item => `
+                <button onclick="setAdminTab('${item.id}')" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition ${tab === item.id ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' : 'text-slate-400 hover:text-white hover:bg-white/5'}">
+                  <span>${item.label}</span>
+                  ${item.badge > 0 ? `<span class="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 font-mono font-bold text-[10px]">${item.badge}</span>` : ''}
+                </button>
+              `).join('')}
+            </nav>
+
+            <div class="p-4 border-t border-slate-800 space-y-2">
+              <button onclick="logout()" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white text-xs">
+                Sign Out
+              </button>
+            </div>
+          </aside>
+
+          <div class="flex-1 lg:pl-64 flex flex-col">
+            <header class="sticky top-0 z-20 glass-panel border-b border-amber-500/20 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono font-bold text-xs">ADMIN MODE</span>
+                <span class="font-display font-bold text-sm sm:text-base text-white">Manual Settlement & Compliance Console</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="refreshSession()" title="Refresh" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">↻</button>
+                <button onclick="logout()" class="lg:hidden px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs">Exit</button>
+              </div>
+            </header>
+
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6 fade-in">
+              ${contentHtml}
+            </main>
+          </div>
+
+          <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 glass-panel border-t border-slate-800 grid grid-cols-6 py-1.5 px-1">
+            ${navItems.map(item => `
+              <button onclick="setAdminTab('${item.id}')" class="relative flex flex-col items-center justify-center py-1 rounded-lg ${tab === item.id ? 'text-amber-400' : 'text-slate-400'}">
+                <span class="text-[10px] font-bold truncate max-w-[56px]">${item.label.split(' ')[0]}</span>
+                ${item.badge > 0 ? `<span class="mt-0.5 px-1.5 rounded-full bg-amber-500 text-slate-950 font-mono font-bold text-[9px]">${item.badge}</span>` : ''}
+              </button>
+            `).join('')}
+          </nav>
+        </div>
+      `;
+    }
+
+    function setAdminTab(t) {
+      appState.adminTab = t;
+      render();
+    }
+
+    function renderAdminOverview(pDep, pCard, pWd, pKyc) {
+      const regularUsers = appState.users;
+      const totalUserLiquidity = regularUsers.reduce((acc, u) => acc + u.balanceUSD + u.card.balanceUSD, 0);
+
+      return `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div onclick="setAdminTab('deposits')" class="cursor-pointer glass-panel glass-card-hover rounded-2xl p-5 border-emerald-500/20">
+            <div class="text-xs text-slate-400">Pending Crypto Deposits</div>
+            <div class="font-display font-extrabold text-3xl text-emerald-400 mt-1 tabular-nums">${pDep}</div>
+            <div class="text-[11px] text-slate-400 mt-2">Click to verify TXIDs →</div>
+          </div>
+          <div onclick="setAdminTab('cards')" class="cursor-pointer glass-panel glass-card-hover rounded-2xl p-5 border-cyan-500/20">
+            <div class="text-xs text-slate-400">Pending $50 Card Activations</div>
+            <div class="font-display font-extrabold text-3xl text-cyan-400 mt-1 tabular-nums">${pCard}</div>
+            <div class="text-[11px] text-slate-400 mt-2">Approve & generate Visa →</div>
+          </div>
+          <div onclick="setAdminTab('withdrawals')" class="cursor-pointer glass-panel glass-card-hover rounded-2xl p-5 border-amber-500/20">
+            <div class="text-xs text-slate-400">Pending Global Payouts</div>
+            <div class="font-display font-extrabold text-3xl text-amber-400 mt-1 tabular-nums">${pWd}</div>
+            <div class="text-[11px] text-slate-400 mt-2">Manual payout queue →</div>
+          </div>
+          <div onclick="setAdminTab('kyc')" class="cursor-pointer glass-panel glass-card-hover rounded-2xl p-5 border-purple-500/20">
+            <div class="text-xs text-slate-400">Pending KYC Reviews</div>
+            <div class="font-display font-extrabold text-3xl text-purple-400 mt-1 tabular-nums">${pKyc}</div>
+            <div class="text-[11px] text-slate-400 mt-2">View & download IDs →</div>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display font-bold text-lg text-white">Registered Users & Balances</h3>
+              <p class="text-xs text-slate-400">Total Platform Held Liquidity: <strong class="text-emerald-400 font-mono">${formatUSD(totalUserLiquidity)}</strong></p>
+            </div>
+          </div>
+          ${regularUsers.length === 0 ? `
+            <p class="text-xs text-slate-400 py-8 text-center">No registered users yet.</p>
+          ` : `
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]">
+                    <th class="py-3 px-2">User & Email</th>
+                    <th class="py-3 px-2">Account Code</th>
+                    <th class="py-3 px-2">Wallet USD</th>
+                    <th class="py-3 px-2">Visa Card</th>
+                    <th class="py-3 px-2">KYC</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/70">
+                  ${regularUsers.map(u => `
+                    <tr>
+                      <td class="py-3 px-2">
+                        <div class="font-semibold text-white">${u.name}</div>
+                        <div class="text-slate-400">${u.email}</div>
+                      </td>
+                      <td class="py-3 px-2 font-mono text-emerald-300">${u.accountCode}</td>
+                      <td class="py-3 px-2 font-mono font-bold text-white">${formatUSD(u.balanceUSD)}</td>
+                      <td class="py-3 px-2">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.card.status === 'ACTIVE' ? 'bg-cyan-500/15 text-cyan-300' : u.card.status === 'PENDING_ACTIVATION' ? 'bg-amber-500/15 text-amber-300' : 'bg-slate-800 text-slate-400'}">
+                          ${u.card.status} (${formatUSD(u.card.balanceUSD)})
+                        </span>
+                      </td>
+                      <td class="py-3 px-2">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.kycStatus === 'VERIFIED' ? 'bg-emerald-500/15 text-emerald-300' : u.kycStatus === 'PENDING' ? 'bg-amber-500/15 text-amber-300' : 'bg-slate-800 text-slate-400'}">
+                          ${u.kycStatus}
+                        </span>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderAdminDeposits() {
+      return `
+        <div class="glass-panel rounded-3xl p-6 space-y-5">
+          <div>
+            <h3 class="font-display font-bold text-xl text-white">Crypto Deposit Verification Queue</h3>
+            <p class="text-xs text-slate-400">Confirm incoming BTC, USDT, or WLD transactions in your wallet, then Approve to credit the user's USD balance.</p>
+          </div>
+
+          ${appState.deposits.length === 0 ? `
+            <p class="text-xs text-slate-400 py-8 text-center">No deposit records found.</p>
+          ` : `
+            <div class="space-y-4">
+              ${appState.deposits.map(d => {
+                const u = appState.users.find(x => x.id === d.userId) || { name: 'Unknown', email: '', accountCode: '' };
+                return `
+                  <div class="p-4 rounded-2xl bg-slate-950/90 border ${d.status === 'PENDING' ? 'border-amber-500/40' : 'border-slate-800'} flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-mono font-bold text-xs text-cyan-300">${d.id}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${d.status === 'APPROVED' ? 'bg-emerald-500/15 text-emerald-300' : d.status === 'PENDING' ? 'bg-amber-500/15 text-amber-300' : 'bg-rose-500/15 text-rose-300'}">${d.status}</span>
+                        <span class="text-xs text-slate-400">· ${formatDate(d.createdAt)}</span>
+                      </div>
+                      <div class="text-sm font-bold text-white">${u.name} <span class="font-mono text-xs text-emerald-400">(${u.accountCode})</span> — <span class="text-emerald-400 font-mono text-base">${formatUSD(d.amountUSD)}</span></div>
+                      <div class="text-xs text-slate-300">Network: <strong>${d.network}</strong> · Purpose: <strong>${d.purpose}</strong></div>
+                      <div class="text-xs text-slate-400 break-all">TXID: <code class="text-cyan-200">${d.txid}</code></div>
+                      ${d.proofImg ? `<button onclick="viewImageModal('Deposit Proof (${d.id})', '${d.proofImg}')" class="text-xs text-emerald-400 underline mt-1">View Attached Screenshot</button>` : ''}
+                    </div>
+
+                    ${d.status === 'PENDING' ? `
+                      <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button onclick="adminApproveDeposit('${d.id}')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+                          ✓ Approve & Credit ${formatUSD(d.amountUSD)}
+                        </button>
+                        <button onclick="adminDeclineDeposit('${d.id}')" class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-semibold text-xs transition">
+                          ✕ Decline
+                        </button>
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    async function adminApproveDeposit(depId) {
+      try {
+        const data = await apiFetch(`/api/admin/deposits/${depId}/approve`, { method: 'POST' });
+        await refreshSession();
+        showToast(data.message, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function adminDeclineDeposit(depId) {
+      try {
+        const data = await apiFetch(`/api/admin/deposits/${depId}/decline`, { method: 'POST' });
+        await refreshSession();
+        showToast(data.message, 'warning');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function renderAdminCards() {
+      const pendingUsers = appState.users.filter(u => u.card.status === 'PENDING_ACTIVATION');
+      const activeUsers = appState.users.filter(u => u.card.status === 'ACTIVE');
+
+      return `
+        <div class="space-y-6">
+          <div class="glass-panel rounded-3xl p-6 space-y-4 border-cyan-500/25">
+            <div>
+              <h3 class="font-display font-bold text-xl text-white">Pending $50 Virtual Visa Activations</h3>
+              <p class="text-xs text-slate-400">Approving generates a Luhn-valid random 16-digit Global LINKBANK Visa card, expiry, and CVV for the user.</p>
+            </div>
+            ${pendingUsers.length === 0 ? `
+              <p class="text-xs text-slate-400 py-4">No pending $50 card activations right now.</p>
+            ` : `
+              <div class="space-y-3">
+                ${pendingUsers.map(u => `
+                  <div class="p-4 rounded-2xl bg-slate-950/90 border border-amber-500/40 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                      <div class="font-bold text-sm text-white">${u.name} <span class="font-mono text-xs text-emerald-400">(${u.accountCode})</span></div>
+                      <div class="text-xs text-slate-400">${u.email} · Activation Deposit: <strong class="text-emerald-400">$50.00 Funded</strong></div>
+                    </div>
+                    <button onclick="adminActivateUserCard('${u.id}')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-display font-bold text-xs transition shadow-lg">
+                      ✨ Approve & Generate Random Visa Card
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <div class="glass-panel rounded-3xl p-6 space-y-5">
+            <div>
+              <h3 class="font-display font-bold text-xl text-white">Manual Virtual Visa Transaction Logger</h3>
+              <p class="text-xs text-slate-400">Log merchant charges (debits) or refunds (credits) on active user Virtual Visa cards.</p>
+            </div>
+
+            ${activeUsers.length === 0 ? `
+              <p class="text-xs text-slate-400 py-4">No active Virtual Visa cards yet. Activate a user's card above first.</p>
+            ` : `
+              <form onsubmit="adminLogCardTransaction(event)" class="grid sm:grid-cols-12 gap-3 p-4 rounded-2xl bg-slate-950/90 border border-slate-800">
+                <div class="sm:col-span-4">
+                  <label class="block text-[11px] text-slate-400 mb-1">Select Active Cardholder</label>
+                  <select id="adm-card-user" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none">
+                    ${activeUsers.map(u => `<option value="${u.id}">${u.name} (${u.card.pan.slice(-4)}) — Bal: ${formatUSD(u.card.balanceUSD)}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="block text-[11px] text-slate-400 mb-1">Merchant / Description</label>
+                  <input type="text" id="adm-card-merchant" required placeholder="e.g. AWS / Namecheap"
+                    class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] text-slate-400 mb-1">Type</label>
+                  <select id="adm-card-type" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none">
+                    <option value="DEBIT">Debit (Charge)</option>
+                    <option value="CREDIT">Credit (Refund)</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-3 flex items-end gap-2">
+                  <div class="flex-1">
+                    <label class="block text-[11px] text-slate-400 mb-1">Amount (USD)</label>
+                    <input type="number" id="adm-card-amt" required min="0.50" step="0.01" placeholder="14.99"
+                      class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 font-mono text-xs text-white outline-none" />
+                  </div>
+                  <button type="submit" class="px-4 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs shrink-0">Log</button>
+                </div>
+              </form>
+
+              <div class="space-y-3">
+                ${activeUsers.map(u => `
+                  <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <div class="font-bold text-sm text-white">${u.name} · <span class="font-mono text-cyan-300">${u.card.pan}</span></div>
+                      <div class="text-xs text-slate-400">Exp: <span class="font-mono text-slate-200">${u.card.expiry}</span> · CVV: <span class="font-mono text-emerald-300">${u.card.cvv}</span> · Card Balance: <strong class="text-emerald-400 font-mono">${formatUSD(u.card.balanceUSD)}</strong></div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">ACTIVE VISA</span>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    async function adminActivateUserCard(userId) {
+      try {
+        const data = await apiFetch(`/api/admin/cards/${userId}/activate`, { method: 'POST' });
+        await refreshSession();
+        showToast(data.message, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function adminLogCardTransaction(e) {
+      e.preventDefault();
+      const userId = document.getElementById('adm-card-user').value;
+      const merchant = document.getElementById('adm-card-merchant').value.trim();
+      const type = document.getElementById('adm-card-type').value;
+      const amount = parseFloat(document.getElementById('adm-card-amt').value);
+
+      try {
+        const data = await apiFetch(`/api/admin/cards/${userId}/transaction`, {
+          method: 'POST',
+          body: JSON.stringify({ merchant, type, amount })
+        });
+        await refreshSession();
+        showToast(data.message, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function renderAdminWithdrawals() {
+      return `
+        <div class="glass-panel rounded-3xl p-6 space-y-5">
+          <div>
+            <h3 class="font-display font-bold text-xl text-white">Global Withdrawal Fulfillment Queue</h3>
+            <p class="text-xs text-slate-400">Copy the user's attached payment details, disburse funds manually via your local mobile money/bank/crypto channel, and mark as Paid.</p>
+          </div>
+
+          ${appState.withdrawals.length === 0 ? `
+            <p class="text-xs text-slate-400 py-8 text-center">No withdrawal requests in queue.</p>
+          ` : `
+            <div class="space-y-4">
+              ${appState.withdrawals.map(w => {
+                const u = appState.users.find(x => x.id === w.userId) || { name: 'User', email: '', accountCode: '' };
+                return `
+                  <div class="p-5 rounded-2xl bg-slate-950/90 border ${w.status === 'PENDING' ? 'border-amber-500/40' : 'border-slate-800'} space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span class="font-mono font-bold text-xs text-amber-300">${w.id}</span>
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${w.status === 'PAID' ? 'bg-emerald-500/15 text-emerald-300' : w.status === 'PENDING' ? 'bg-amber-500/15 text-amber-300' : 'bg-rose-500/15 text-rose-300'}">${w.status}</span>
+                          <span class="text-xs text-slate-400">· ${formatDate(w.createdAt)}</span>
+                        </div>
+                        <div class="text-sm font-bold text-white mt-1">${u.name} (${u.accountCode}) — <span class="font-mono text-emerald-400">${formatUSD(w.amountUSD)}</span> <span class="text-xs text-cyan-300">(${w.estimatedLocal})</span></div>
+                      </div>
+                      ${w.status === 'PENDING' ? `
+                        <div class="flex flex-wrap items-center gap-2">
+                          <button onclick="adminMarkWithdrawalPaid('${w.id}')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+                            ✓ Mark as Paid
+                          </button>
+                          <button onclick="adminDeclineWithdrawal('${w.id}')" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-semibold text-xs transition">
+                            ✕ Decline & Refund
+                          </button>
+                        </div>
+                      ` : ''}
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                      ${Object.entries(w.payoutDetails).map(([label, val]) => `
+                        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2">
+                          <div class="min-w-0">
+                            <div class="text-[10px] uppercase text-slate-400">${label}</div>
+                            <div class="font-mono text-xs text-white truncate">${val}</div>
+                          </div>
+                          <button onclick="copyText('${String(val).replace(/'/g, "\\'")}', '${label} copied!')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] text-emerald-300 shrink-0">Copy</button>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    async function adminMarkWithdrawalPaid(wdId) {
+      try {
+        const data = await apiFetch(`/api/admin/withdrawals/${wdId}/paid`, { method: 'POST' });
+        await refreshSession();
+        showToast(data.message, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function adminDeclineWithdrawal(wdId) {
+      try {
+        const data = await apiFetch(`/api/admin/withdrawals/${wdId}/decline`, { method: 'POST' });
+        await refreshSession();
+        showToast(data.message, 'warning');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function renderAdminKyc() {
+      const kycUsers = appState.users.filter(u => u.kycDocs);
+
+      return `
+        <div class="glass-panel rounded-3xl p-6 space-y-5">
+          <div>
+            <h3 class="font-display font-bold text-xl text-white">KYC Document Review & Download Center</h3>
+            <p class="text-xs text-slate-400">Inspect user National ID (Front & Back) and Selfie Holding ID, download copies for compliance records, and Approve or Reject.</p>
+          </div>
+
+          ${kycUsers.length === 0 ? `
+            <p class="text-xs text-slate-400 py-8 text-center">No KYC documents submitted yet.</p>
+          ` : `
+            <div class="space-y-6">
+              ${kycUsers.map(u => `
+                <div class="p-5 rounded-2xl bg-slate-950/90 border ${u.kycStatus === 'PENDING' ? 'border-amber-500/40' : 'border-slate-800'} space-y-4">
+                  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span class="font-bold text-base text-white">${u.name}</span>
+                        <span class="font-mono text-xs text-emerald-300">(${u.accountCode})</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.kycStatus === 'VERIFIED' ? 'bg-emerald-500/15 text-emerald-300' : u.kycStatus === 'PENDING' ? 'bg-amber-500/15 text-amber-300' : 'bg-rose-500/15 text-rose-300'}">${u.kycStatus}</span>
+                      </div>
+                      <div class="text-xs text-slate-400">${u.email} · Submitted: ${formatDate(u.kycDocs.submittedAt)}</div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button onclick="adminApproveKyc('${u.id}')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+                        ✓ Approve KYC
+                      </button>
+                      <button onclick="adminRejectKyc('${u.id}')" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-semibold text-xs transition">
+                        ✕ Reject KYC
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="grid sm:grid-cols-3 gap-4">
+                    ${[
+                      { label: 'ID Card — Front', data: u.kycDocs.idFront, filename: `${u.accountCode}_ID_FRONT.png` },
+                      { label: 'ID Card — Back', data: u.kycDocs.idBack, filename: `${u.accountCode}_ID_BACK.png` },
+                      { label: 'Selfie Holding ID', data: u.kycDocs.selfieWithId, filename: `${u.accountCode}_SELFIE_ID.png` }
+                    ].map(doc => `
+                      <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 space-y-2.5">
+                        <div class="text-xs font-semibold text-slate-200">${doc.label}</div>
+                        <img src="${doc.data}" alt="${doc.label}" class="w-full h-40 object-cover rounded-xl border border-slate-700 cursor-pointer"
+                          onclick="viewImageModal('${u.name} — ${doc.label}', '${doc.data}')" />
+                        <div class="flex gap-2">
+                          <button onclick="viewImageModal('${u.name} — ${doc.label}', '${doc.data}')" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-white font-medium">
+                            🔍 Full View
+                          </button>
+                          <a href="${doc.data}" download="${doc.filename}" class="flex-1 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/30 text-[11px] text-cyan-300 font-semibold text-center">
+                            ⬇ Download
+                          </a>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function viewImageModal(title, src) {
+      openDetailModal(title, `
+        <div class="space-y-4 text-center">
+          <img src="${src}" alt="${title}" class="max-h-[65vh] mx-auto rounded-2xl border border-slate-700" />
+          <a href="${src}" download="${title.replace(/\s+/g, '_')}.png" class="inline-block px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">
+            ⬇ Download Document Image
+          </a>
+        </div>
+      `);
+    }
+
+    async function adminApproveKyc(userId) {
+      try {
+        const data = await apiFetch(`/api/admin/kyc/${userId}/approve`, { method: 'POST' });
+        await refreshSession();
+        showToast(data.message, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function adminRejectKyc(userId) {
+      try {
+        const data = await apiFetch(`/api/admin/kyc/${userId}/reject`, { method: 'POST' });
+        await refreshSession();
+        showToast(data.message, 'warning');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function renderAdminSettings() {
+      return `
+        <div class="max-w-3xl glass-panel rounded-3xl p-6 space-y-5">
+          <div>
+            <h3 class="font-display font-bold text-xl text-white">Platform Crypto Receiving Wallets</h3>
+            <p class="text-xs text-slate-400">Update the BTC, USDT, and WLD wallet addresses displayed to users on the Deposit screen.</p>
+          </div>
+          <form onsubmit="adminSaveWallets(event)" class="space-y-4">
+            ${Object.entries(appState.cryptoWallets).map(([key, info]) => `
+              <div>
+                <label class="block text-xs font-semibold text-emerald-300 mb-1">${info.network}</label>
+                <input type="text" id="wallet-addr-${key}" value="${info.address}" required
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 font-mono text-xs text-white outline-none" />
+              </div>
+            `).join('')}
+            <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-display font-bold text-xs transition shadow-lg">
+              Save Deposit Wallet Addresses
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    async function adminSaveWallets(e) {
+      e.preventDefault();
+      const wallets = {};
+      Object.keys(appState.cryptoWallets).forEach(key => {
+        wallets[key] = document.getElementById(`wallet-addr-${key}`).value.trim();
+      });
+      try {
+        const data = await apiFetch('/api/admin/wallets', {
+          method: 'PUT',
+          body: JSON.stringify({ wallets })
+        });
+        await refreshSession();
+        showToast(data.message, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    /* =========================================================================
+       7. MAIN APPLICATION RENDERER
+       ========================================================================= */
+    function render() {
+      const root = document.getElementById('app-root');
+      const user = appState.user;
+      if (!user) {
+        root.innerHTML = renderAuthPortal();
+      } else if (user.role === 'admin') {
+        root.innerHTML = renderAdminShell();
+      } else {
+        root.innerHTML = renderUserShell(user);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', refreshSession);
+  </script>
+</body>
+</html>
