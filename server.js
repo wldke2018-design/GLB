@@ -310,8 +310,8 @@ app.post('/api/deposits', requireAuth, async (req, res) => {
   const { asset, amount, purpose, txid, proofImg } = req.body || {};
   const amt = Number(amount);
   const walletInfo = db.cryptoWallets[asset];
-  if (!walletInfo || !Number.isFinite(amt) || amt < 10 || !txid) {
-    return res.status(400).json({ error: 'Valid asset, amount (>= $10), and TXID are required.' });
+  if (!walletInfo || !Number.isFinite(amt) || amt < 10) {
+    return res.status(400).json({ error: 'Valid asset and amount (>= $10) are required.' });
   }
 
   db.deposits.unshift({
@@ -320,7 +320,7 @@ app.post('/api/deposits', requireAuth, async (req, res) => {
     asset,
     network: walletInfo.network,
     amountUSD: amt,
-    txid: String(txid).trim(),
+    txid: txid ? String(txid).trim() : 'Manual / Screenshot',
     purpose: String(purpose || 'Wallet Top-up'),
     proofImg: proofImg || null,
     status: 'PENDING',

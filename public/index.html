@@ -1215,11 +1215,6 @@
                 </div>
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Blockchain Transaction Hash (TXID) *</label>
-                <input type="text" id="dep-txid" required placeholder="Paste transaction hash / TXID..."
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 font-mono text-xs text-white outline-none" />
-              </div>
-              <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1">Payment Screenshot (Optional)</label>
                 <input type="file" id="dep-proof-file" accept="image/*"
                   class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-emerald-300 hover:file:bg-slate-700" />
@@ -1263,7 +1258,6 @@
       e.preventDefault();
       const amount = parseFloat(document.getElementById('dep-amount').value);
       const purpose = document.getElementById('dep-purpose').value;
-      const txid = document.getElementById('dep-txid').value.trim();
       const fileInput = document.getElementById('dep-proof-file');
 
       let proofImg = null;
@@ -1274,7 +1268,7 @@
       try {
         const data = await apiFetch('/api/deposits', {
           method: 'POST',
-          body: JSON.stringify({ asset: selectedDepositAsset, amount, purpose, txid, proofImg })
+          body: JSON.stringify({ asset: selectedDepositAsset, amount, purpose, proofImg })
         });
         await refreshSession();
         showToast(data.message, 'success');
