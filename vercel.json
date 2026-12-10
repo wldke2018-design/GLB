@@ -16,7 +16,7 @@
       "dest": "/server.js"
     },
     {
-      "src": "/(logo-icon\\.jpg|logo-full\\.jpg|auth-bg\\.jpg)",
+      "src": "/(.*\\.(jpg|jpeg|png|svg|ico|webp))",
       "dest": "/public/$1"
     },
     {
