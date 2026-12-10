@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GLOBAL LINKBANK | Borderless Payments & Virtual Visa</title>
+  <link rel="icon" type="image/jpeg" href="/logo-icon.jpg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -560,19 +561,8 @@
 
     function renderBrandLogo(sizeClass = 'w-9 h-9') {
       return `
-        <div class="relative ${sizeClass} rounded-xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-400/40 flex items-center justify-center shadow-lg shadow-emerald-500/10 shrink-0">
-          <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none">
-            <circle cx="18" cy="18" r="13" stroke="url(#glb_grad1)" stroke-width="2.2"/>
-            <ellipse cx="18" cy="18" rx="6.5" ry="13" stroke="url(#glb_grad1)" stroke-width="1.8"/>
-            <path d="M6 18H30" stroke="#06b6d4" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M13 13.5L23 22.5M23 13.5L13 22.5" stroke="#10b981" stroke-width="2.2" stroke-linecap="round"/>
-            <defs>
-              <linearGradient id="glb_grad1" x1="5" y1="5" x2="31" y2="31" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#10b981"/>
-                <stop offset="1" stop-color="#06b6d4"/>
-              </linearGradient>
-            </defs>
-          </svg>
+        <div class="relative ${sizeClass} rounded-xl overflow-hidden border border-emerald-400/40 shadow-lg shadow-emerald-500/15 shrink-0 bg-[#060913]">
+          <img src="/logo-icon.jpg" alt="GLOBAL LINKBANK" class="w-full h-full object-cover" />
         </div>
       `;
     }
@@ -586,16 +576,10 @@
 
       return `
         <div class="min-h-screen flex flex-col justify-between p-4 sm:p-6 lg:p-10">
-          <div class="max-w-6xl w-full mx-auto glass-panel rounded-2xl p-3.5 sm:px-6 flex flex-wrap items-center justify-between gap-3 border-emerald-500/20">
+          <div class="max-w-6xl w-full mx-auto glass-panel rounded-2xl p-3 sm:px-6 flex flex-wrap items-center justify-between gap-3 border-emerald-500/20">
             <div class="flex items-center gap-3">
-              ${renderBrandLogo('w-10 h-10')}
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="font-display font-extrabold tracking-tight text-base sm:text-lg text-white">GLOBAL <span class="shimmer-text">LINKBANK</span></span>
-                  <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">195 Countries</span>
-                </div>
-                <p class="text-[11px] text-slate-400 hidden sm:block">Global Remote Work Receiving · Crypto Rails · Virtual Visa Cards</p>
-              </div>
+              <img src="/logo-full.jpg" alt="GLOBAL LINKBANK — Borderless Payments" class="h-10 sm:h-12 w-auto rounded-xl object-contain border border-emerald-500/20" />
+              <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hidden sm:inline-block">195 Countries</span>
             </div>
             <div class="flex items-center gap-2 text-xs text-emerald-300 font-medium">
               <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
