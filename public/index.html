@@ -112,6 +112,32 @@
       -webkit-box-shadow: 0 0 0px 1000px #020617 inset;
       transition: background-color 5000s ease-in-out 0s;
     }
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+    .reveal-on-scroll.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    button, a[download] {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, background-color 0.2s ease;
+    }
+    button:not(:disabled):hover {
+      transform: translateY(-1.5px);
+    }
+    button:not(:disabled):active {
+      transform: translateY(0) scale(0.985);
+    }
+    .glass-panel {
+      transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glass-panel:hover {
+      border-color: rgba(16, 185, 129, 0.22);
+      box-shadow: 0 24px 48px -15px rgba(0, 0, 0, 0.7), 0 0 24px -8px rgba(16, 185, 129, 0.12);
+    }
   </style>
 </head>
 <body class="mesh-bg min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
@@ -2588,6 +2614,29 @@
     /* =========================================================================
        7. MAIN APPLICATION RENDERER
        ========================================================================= */
+    function initScrollReveals() {
+      const targets = document.querySelectorAll('#app-root main > *, #app-root .glass-panel');
+      if (!('IntersectionObserver' in window)) {
+        targets.forEach(el => el.classList.add('is-visible'));
+        return;
+      }
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+
+      targets.forEach((el, idx) => {
+        if (el.tagName === 'HEADER' || el.tagName === 'ASIDE' || el.tagName === 'NAV') return;
+        el.classList.add('reveal-on-scroll');
+        el.style.transitionDelay = `${Math.min(idx * 45, 220)}ms`;
+        observer.observe(el);
+      });
+    }
+
     function render() {
       const root = document.getElementById('app-root');
       const user = appState.user;
@@ -2598,6 +2647,7 @@
       } else {
         root.innerHTML = renderUserShell(user);
       }
+      initScrollReveals();
     }
 
     window.addEventListener('DOMContentLoaded', refreshSession);
